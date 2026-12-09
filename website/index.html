@@ -11,6 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/sawtivo.ico">
 <link rel="stylesheet" href="styles.css">
+<script>try{var t=localStorage.getItem("sawtivoTheme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -26,6 +27,7 @@
       <a href="#how-it-answers">How it answers</a>
       <a href="#privacy">Privacy</a>
       <a href="#questions">Questions</a>
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false"><span class="bulb" aria-hidden="true"></span>Dark mode</button>
       <a class="nav-download" href="#download">Download</a>
     </nav>
   </div>
@@ -50,8 +52,6 @@
           <span>Version <b id="hero-version">1.0.0</b></span>
           <span class="dot" aria-hidden="true"></span>
           <span data-c="release.size">34 MB</span>
-          <span class="dot" aria-hidden="true"></span>
-          <span>Your own API key</span>
         </p>
       </div>
 
@@ -136,7 +136,7 @@
           <ul class="download-list">
             <li><b>Version</b> <span id="release-version">1.0.0</span>, <span id="release-date">December 2026</span></li>
             <li><b>File size</b> <span id="release-size">34 MB</span></li>
-            <li><b>Needs</b> <span id="release-needs">Windows 10 or 11, 64 bit. One active speaker or headphone device. A Groq API key, which has a free tier.</span></li>
+            <li><b>Needs</b> <span id="release-needs">Windows 10 or 11, 64 bit. One active speaker or headphone device.</span></li>
           </ul>
         </div>
         <aside class="notes">
@@ -187,6 +187,7 @@
   </div>
 </footer>
 
+<script src="theme.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

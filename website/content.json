@@ -59,7 +59,7 @@
     },
     {
       "title": "When you press the key",
-      "body": "The audio window goes to your speech provider, then the words go to the answer model. Both run on your own API keys, stored encrypted in your Windows profile."
+      "body": "The audio window goes out, the words come to the answer model, and the reply comes back. The app keeps what it needs in your Windows profile, encrypted."
     },
     {
       "title": "Before you speak",
@@ -70,7 +70,7 @@
     "The microphone stays closed",
     "Audio exists in memory only",
     "The network stays quiet while the app listens",
-    "Your own keys, and no server run by the author",
+No account, and no server run by the author
     "The audio buffer is cleared when the window closes"
   ],
   "release": {
@@ -78,7 +78,7 @@
     "size": "34 MB",
     "date": "December 2026",
     "downloadUrl": "https://github.com/farazahmedshakeel/Farazahmed/releases/latest/download/SawtivoSetup.exe",
-    "requirements": "Windows 10 or 11, 64 bit. One active speaker or headphone device. A Groq API key, which has a free tier.",
+    "requirements": "Windows 10 or 11, 64 bit. One active speaker or headphone device. An internet connection when you ask for an answer.",
     "notes": [
       "First public build",
       "Read aloud, copy and save for every reply",
@@ -87,8 +87,8 @@
   },
   "faq": [
     {
-      "q": "Do I need my own API keys",
-      "a": "Yes. Sawtivo uses Groq for speech to text and for the answer. The free tier of Groq is enough to try the app for hours, and a Gladia key is optional."
+      "q": "Do I need to make an account",
+      "a": "There is no account and no sign up. Install the setup file and the app works on that PC. Updates arrive from this page."
     },
     {
       "q": "Does it work with Teams, Zoom, Meet and Discord",
