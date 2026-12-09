@@ -19,20 +19,22 @@ On GitHub, press **New repository**. Name it `sawtivo`. Keep it private or publi
 
 ## 2. Push the files
 
-Open a terminal in the `Sawtivo-Next` folder, then run these lines one at a time. Replace `OWNER` with your GitHub user name.
+The folder is already a git repository with one commit under your name. Open a terminal in `Sawtivo-Next` and add the address, then push. Replace the path if your repository name is different.
 
 ```bat
-git init
-git add .
-git commit -m "Sawtivo app, studio, site and worker"
-git branch -M main
-git remote add origin https://github.com/OWNER/sawtivo.git
+git remote add origin https://github.com/farazahmedshakeel/Farazahmed.git
 git push -u origin main
 ```
 
 Git asks for a user name and a password. The password is a personal access token, not your account password. Make one at Settings, Developer settings, Personal access tokens, Fine grained tokens. Give it this one repository and set **Contents** to Read and write.
 
-The commit carries your name and your email only. No second author is added.
+The commit carries `Faraz Ahmed` and the GitHub no reply email only. No second author is added.
+
+## The sign in
+
+Sawtivo Studio asks for a user name and a password before it opens. The first pair is `Bigdaddy69` for both boxes. On the **Sign in & access** page you can set a new pair, and the old password is not asked for. Only a hash is kept, in `%APPDATA%\SawtivoStudio\signin.json`.
+
+The website admin at `/admin` uses the same first pair. There you change it under **User name and password**.
 
 ## 3. Connect Cloudflare to the repository
 
