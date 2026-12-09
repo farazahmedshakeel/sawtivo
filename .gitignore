@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# PyInstaller output
+build/
+dist/
+*.manifest
+
+# Built installers stay out of git. Put them on a GitHub release instead.
+release/*.exe
+release/*.zip
+
+# Studio keeps its own backups next to the files it edits.
+.studio-backups/
+
+# The copy of the sources that travels inside the Studio exe. Run
+# tools/make_seed.py to make it again before a build.
+seed/
+
+# Wrangler keeps local state here.
+.wrangler/
+
+# Local editor and system files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

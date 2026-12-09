@@ -1,0 +1,120 @@
+{
+  "brand": {
+    "name": "Sawtivo",
+    "tagline": "Live call assistant for Windows"
+  },
+  "hero": {
+    "eyebrow": "Windows 10 and 11",
+    "title": "Answers while the call is still going",
+    "body": "Sawtivo listens to your speaker, keeps the last 35 seconds in memory, and drafts a reply you can say out loud. Press the shortcut when the customer pauses. The answer is on screen before they finish their sentence.",
+    "primaryLabel": "Download for Windows",
+    "primaryUrl": "https://github.com/farazahmedshakeel/Farazahmed/releases/latest/download/SawtivoSetup.exe",
+    "secondaryLabel": "Read the guide",
+    "secondaryUrl": "https://github.com/farazahmedshakeel/Farazahmed/blob/main/GUIDE.md"
+  },
+  "measure": [
+    {
+      "value": "35 s",
+      "label": "held in memory, then overwritten"
+    },
+    {
+      "value": "1.2 s",
+      "label": "typical time from key press to reply"
+    },
+    {
+      "value": "0",
+      "label": "audio files written to disk"
+    }
+  ],
+  "features": [
+    {
+      "title": "It hears the room through your speakers",
+      "body": "Sawtivo takes the sound your speakers play through Windows loopback. Your microphone stays closed, so the other side hears one voice."
+    },
+    {
+      "title": "Sound stays in memory",
+      "body": "The last 35 seconds sit in memory and older sound is overwritten as the call goes on. The buffer is gone when the window closes."
+    },
+    {
+      "title": "One key, one short answer",
+      "body": "Press the shortcut and the reply appears in about a second. It stays inside two sentences unless you set the longer style in the app."
+    },
+    {
+      "title": "Your facts, your wording",
+      "body": "Add prices, hours and policies to the knowledge base. Sawtivo uses them as written and keeps every reply close to your house style."
+    },
+    {
+      "title": "Read it before you say it",
+      "body": "The speaker button reads the reply with the voice already installed in Windows. Copy and save are one click away, and the save file keeps what the app heard."
+    },
+    {
+      "title": "Stays out of the way",
+      "body": "A small window that can sit above other apps, with a memory meter, a transcript you can open, and a shortcut you can change."
+    }
+  ],
+  "flow": [
+    {
+      "title": "While it listens",
+      "body": "Sawtivo keeps a rolling window of the call in your RAM. The network stays quiet. The audio stays on the computer until you ask for an answer."
+    },
+    {
+      "title": "When you press the key",
+      "body": "The audio window goes to your speech provider, then the words go to the answer model. Both run on your own API keys, stored encrypted in your Windows profile."
+    },
+    {
+      "title": "Before you speak",
+      "body": "The reply arrives in the window. Read it, hear it, copy it, or save it with the transcript attached. The audio is dropped after transcription."
+    }
+  ],
+  "safety": [
+    "The microphone stays closed",
+    "Audio exists in memory only",
+    "The network stays quiet while the app listens",
+    "Your own keys, and no server run by the author",
+    "The audio buffer is cleared when the window closes"
+  ],
+  "release": {
+    "version": "1.0.0",
+    "size": "34 MB",
+    "date": "December 2026",
+    "downloadUrl": "https://github.com/farazahmedshakeel/Farazahmed/releases/latest/download/SawtivoSetup.exe",
+    "requirements": "Windows 10 or 11, 64 bit. One active speaker or headphone device. A Groq API key, which has a free tier.",
+    "notes": [
+      "First public build",
+      "Read aloud, copy and save for every reply",
+      "Knowledge base and three reply styles, edited in Sawtivo Studio"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Do I need my own API keys",
+      "a": "Yes. Sawtivo uses Groq for speech to text and for the answer. The free tier of Groq is enough to try the app for hours, and a Gladia key is optional."
+    },
+    {
+      "q": "Does it work with Teams, Zoom, Meet and Discord",
+      "a": "It takes the sound your speakers play, so it works with any app that plays through the same output device. Use headphones if the room is loud."
+    },
+    {
+      "q": "Where does my audio go",
+      "a": "To your speech provider, only when you press the shortcut, and only the last 35 seconds. The provider returns text and the audio is dropped."
+    },
+    {
+      "q": "What happens if the connection drops",
+      "a": "The window shows the error and the audio stays in memory. Press the shortcut again when the connection is back."
+    },
+    {
+      "q": "How do updates arrive",
+      "a": "Download the new setup from this page and run it. Your settings and your knowledge base stay as they are."
+    },
+    {
+      "q": "Is there a Mac or Linux version",
+      "a": "No. The audio capture is built on Windows loopback, and the app is tested on Windows only."
+    }
+  ],
+  "footer": {
+    "owner": "Faraz Ahmed",
+    "email": "Frazahmed463@gmail.com",
+    "githubUrl": "https://github.com/farazahmedshakeel/Farazahmed",
+    "note": "Sawtivo is licensed under the Sawtivo Personal Use License 1.0"
+  }
+}

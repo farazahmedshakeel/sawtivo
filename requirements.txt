@@ -1,0 +1,5 @@
+# Sawtivo runtime requirements, exact versions
+numpy==2.5.5
+PyAudioWPatch==0.2.12.9
+pynput==1.8.2
+requests==2.34.2

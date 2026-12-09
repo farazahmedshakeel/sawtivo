@@ -1,0 +1,27 @@
+SAWTIVO PERSONAL USE LICENSE
+Version 1.0. Effective 1 December 2026.
+Owner and author: Faraz Ahmed Shakeel
+Copyright (c) 2026 Faraz Ahmed Shakeel. All rights reserved.
+
+1. GRANT
+You may install and use Sawtivo on computers that you own or control, for your own
+work, free of charge.
+
+2. RESTRICTIONS
+You may not sell, resell, rent, lease, sublicense, or redistribute Sawtivo or any part
+of it as a product. You may not remove the owner name or copyright notices. You may not
+present Sawtivo as your own work.
+
+3. THIRD PARTY SERVICES
+Sawtivo works with speech and language services that you connect with your own keys.
+Your use of those services is governed by their terms, and their charges are yours.
+
+4. NO WARRANTY AND LIABILITY
+The software is provided as is. The owner is not liable for indirect or consequential
+damages arising from its use. Total liability is limited to the amount you paid.
+
+5. TERMINATION
+This licence ends if you break these terms. On termination you must remove the software.
+
+6. OWNERSHIP
+Sawtivo and its source remain the property of Faraz Ahmed Shakeel.

@@ -1,0 +1,50 @@
+SAWTIVO TERMS OF SERVICE
+Version 1.0. Effective 1 December 2026.
+Owner: Faraz Ahmed Shakeel
+
+1. ACCEPTANCE
+By installing or using Sawtivo you agree to these terms and to the Privacy Policy. If
+you do not agree, do not install the software.
+
+2. WHAT SAWTIVO IS
+Sawtivo is a desktop assistant that listens to speaker output on your computer and
+drafts suggested answers from a knowledge base that you supply. Answers are suggestions,
+and they can be wrong. You stay responsible for everything you say to a customer.
+
+3. LAWFUL USE AND CALL RECORDING LAW
+You must comply with the call recording and monitoring laws that apply to you and to the
+person on the other end of the call. In many places all parties must consent to a call
+being recorded or transcribed. Sawtivo keeps no recordings, and you are responsible
+for how you use the suggestions it produces.
+
+4. ACCOUNTS AND API KEYS
+Sawtivo uses a Groq API key that you provide. You are responsible for that account,
+for its usage limits, and for any charges that apply. Keep the key private.
+
+5. KNOWLEDGE BASE ACCURACY
+Your knowledge base is the authority for company facts such as prices, policies, and
+delivery times, and answers use those facts when they apply. Other questions are
+answered from general knowledge, and Sawtivo is told never to invent a company number
+or promise. Keep the knowledge base current. Sawtivo does not verify that your policies
+are legally compliant.
+
+6. NO WARRANTY
+The software is provided as is, without warranties of any kind, express or implied,
+including fitness for a particular purpose and uninterrupted operation.
+
+7. LIMITATION OF LIABILITY
+To the maximum extent permitted by law, the owner is not liable for indirect, incidental,
+or consequential damages, nor for lost profits or lost business, arising from use of the
+software. Total liability is limited to the amount you paid for the software.
+
+8. UPDATES AND CHANGES
+The software and these terms can change. A new version number accompanies a changed
+document. Continued use after a change means you accept the new version.
+
+9. TERMINATION
+You can stop using Sawtivo at any time by uninstalling it. These terms end when you
+stop using the software, apart from sections that by their nature survive.
+
+10. GOVERNING LAW
+These terms are governed by the laws of the jurisdiction in which the owner resides,
+without regard to conflict of law rules.

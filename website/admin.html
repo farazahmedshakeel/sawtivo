@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sawtivo site admin</title>
+<link rel="icon" href="assets/sawtivo.ico">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-body">
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="assets/mark-light.png" alt="" width="26" height="26">
+      <span>Sawtivo</span>
+    </a>
+    <nav class="site-nav" aria-label="Admin">
+      <a href="index.html">View the site</a>
+      <button class="nav-download" type="button" id="sign-out" hidden>Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel login-panel" id="login-panel">
+    <h1>Site admin</h1>
+    <p class="hint">This page changes the words on the public site. The keys are held on the server, so there is nothing to paste here.</p>
+    <form id="login-form" autocomplete="on">
+      <div class="field">
+        <label for="user">User name</label>
+        <input id="user" name="user" autocomplete="username" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="row-actions">
+        <button class="button" type="submit" id="sign-in">Sign in</button>
+        <span class="status" id="login-status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <p class="small">The same user name and password open Sawtivo Studio on the creator's PC.</p>
+  </section>
+
+  <div class="admin-shell" id="admin-app" hidden>
+    <aside class="admin-rail">
+      <h2>Sections</h2>
+      <ol>
+        <li><a href="#hstatus">Where the site goes</a></li>
+        <li><a href="#home">Home page</a></li>
+        <li><a href="#release">Download</a></li>
+        <li><a href="#features">What it does</a></li>
+        <li><a href="#questions">Questions</a></li>
+        <li><a href="#footer">Footer</a></li>
+        <li><a href="#access">User name and password</a></li>
+      </ol>
+      <p class="rail-note">Every save is a commit. Cloudflare deploys it and serves the new page.</p>
+    </aside>
+
+    <div class="admin-main">
+      <h1>Site admin</h1>
+
+      <section class="panel" id="hstatus">
+        <h2>Where the site goes</h2>
+        <p class="hint">These details live on the server, so this page never asks for a key.</p>
+        <dl class="facts" id="status-facts">
+          <div><dt>Repository</dt><dd id="fact-repo">Loading</dd></div>
+          <div><dt>Branch</dt><dd id="fact-branch">Loading</dd></div>
+          <div><dt>Folder</dt><dd id="fact-folder">Loading</dd></div>
+          <div><dt>Version online</dt><dd id="fact-version">Loading</dd></div>
+        </dl>
+        <div class="row-actions">
+          <button class="button button-quiet" type="button" id="purge">Clear the Cloudflare cache</button>
+          <a class="button button-quiet" id="open-site" href="index.html" target="_blank" rel="noopener">Open the live site</a>
+        </div>
+        <p class="small" id="status-note"></p>
+      </section>
+
+      <section class="panel" id="home">
+        <h2>Home page</h2>
+        <p class="hint">The first screen. Keep the heading short and put the promise in the paragraph.</p>
+        <div class="field">
+          <label for="eyebrow">Small line above the heading</label>
+          <input id="eyebrow" data-content="hero.eyebrow" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="title">Heading</label>
+          <input id="title" data-content="hero.title" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="body">Paragraph under the heading</label>
+          <textarea id="body" data-content="hero.body"></textarea>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="primaryLabel">Main button wording</label>
+            <input id="primaryLabel" data-content="hero.primaryLabel" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="secondaryLabel">Quiet link wording</label>
+            <input id="secondaryLabel" data-content="hero.secondaryLabel" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="secondaryUrl">Address for the quiet link</label>
+          <input id="secondaryUrl" data-content="hero.secondaryUrl" autocomplete="off">
+        </div>
+      </section>
+
+      <section class="panel" id="release">
+        <h2>Download</h2>
+        <p class="hint">The download link and the version people see. A GitHub release asset keeps one address for every build.</p>
+        <div class="field">
+          <label for="downloadUrl">Download link</label>
+          <input id="downloadUrl" data-content="release.downloadUrl" autocomplete="off">
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="version">Version</label>
+            <input id="version" data-content="release.version" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="size">File size</label>
+            <input id="size" data-content="release.size" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" data-content="release.date" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="requirements">What the PC needs</label>
+          <textarea id="requirements" data-content="release.requirements"></textarea>
+        </div>
+        <div class="field">
+          <label for="notes">What changed, one line each</label>
+          <textarea id="notes" rows="5"></textarea>
+        </div>
+        <div class="row-actions">
+          <button class="button button-quiet" type="button" id="copy-download">Copy the download link</button>
+        </div>
+      </section>
+
+      <section class="panel" id="features">
+        <h2>What it does</h2>
+        <p class="hint">Six short blocks. A title of a few words and two plain sentences work best.</p>
+        <div id="feature-fields"></div>
+      </section>
+
+      <section class="panel" id="questions">
+        <h2>Questions</h2>
+        <p class="hint">The answers people look for before they download. Keep each answer under four sentences.</p>
+        <div id="faq-fields"></div>
+      </section>
+
+      <section class="panel" id="footer">
+        <h2>Footer</h2>
+        <div class="two">
+          <div class="field">
+            <label for="owner">Owner</label>
+            <input id="owner" data-content="footer.owner" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="email">Contact email</label>
+            <input id="email" data-content="footer.email" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="githubUrl">Source address</label>
+          <input id="githubUrl" data-content="footer.githubUrl" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="license">Licence line</label>
+          <input id="license" data-content="footer.note" autocomplete="off">
+        </div>
+      </section>
+
+      <section class="panel" id="access">
+        <h2>User name and password</h2>
+        <p class="hint">You are signed in, so the old password is not asked for. Type the new pair and press Save.</p>
+        <div class="two">
+          <div class="field">
+            <label for="new-user">New user name</label>
+            <input id="new-user" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="new-password">New password</label>
+            <input id="new-password" type="password" autocomplete="new-password">
+          </div>
+        </div>
+        <div class="field">
+          <label for="new-password-2">New password again</label>
+          <input id="new-password-2" type="password" autocomplete="new-password">
+        </div>
+        <div class="row-actions">
+          <button class="button" type="button" id="save-signin">Save the new pair</button>
+          <span class="status" id="signin-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <div class="row-actions sticky-save">
+        <button class="button" type="button" id="save">Save changes to GitHub</button>
+        <button class="button button-quiet" type="button" id="reload">Load the current file</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>

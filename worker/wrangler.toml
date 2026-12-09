@@ -1,0 +1,25 @@
+name = "sawtivo"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# The site files live one folder up. Wrangler uploads them with the Worker.
+[assets]
+directory = "../website"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+[observability]
+enabled = true
+
+[vars]
+GITHUB_REPO = "farazahmedshakeel/Farazahmed"
+GITHUB_BRANCH = "main"
+SITE_PATH = "website"
+CLOUDFLARE_ZONE = ""
+
+# The sign in record is kept here, so a new user name and password survive a
+# deploy. Create the namespace with: npx wrangler kv namespace create SIGNIN
+[[kv_namespaces]]
+binding = "SIGNIN"
+id = "c11cf1362f2c4dafb4a1b61e27f18619"

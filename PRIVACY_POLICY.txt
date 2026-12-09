@@ -1,0 +1,46 @@
+SAWTIVO PRIVACY POLICY
+Version 1.0. Effective 1 December 2026.
+Owner: Faraz Ahmed Shakeel
+
+1. AUDIO IS NEVER STORED
+Sawtivo captures speaker audio in memory only. The last 35 seconds live in a circular
+buffer inside the running program. The buffer is overwritten continuously, and it is
+destroyed the moment the program closes. Sawtivo does not create audio files, does not
+use temporary audio files, and does not keep recordings of any call.
+
+2. WHEN DATA LEAVES THIS COMPUTER
+No network request is made while Sawtivo listens. When you press Get Answer or the
+hotkey, the current in-memory buffer is converted to a WAV stream in memory and sent to
+Groq for transcription, and the transcript plus your knowledge base is sent to Groq for an
+answer. Nothing else is transmitted. The audio buffer is never sent anywhere else.
+
+3. WHAT IS STORED ON DISK
+Settings file: the API key (encrypted with Windows DPAPI), model names, window position,
+theme, and your layout preferences.
+Knowledge base: the text file you edit, stored in your own user profile.
+Consent record: which documents you accepted and when.
+Sawtivo does not store transcripts or answers.
+
+4. THE API KEY
+Your Groq API key is encrypted with Windows Data Protection API, which binds it to your
+Windows account. Another Windows account cannot read it. You can replace or clear the key
+at any time in Settings, Connection.
+
+5. THIRD PARTY PROCESSING
+Audio and text sent to Groq is handled under the Groq privacy policy and terms. Sawtivo
+has no servers of its own and receives no copy of your audio, transcript, or answers.
+
+6. YOUR CONTROLS
+Stop listening: close Sawtivo, or press the pause control in the header.
+Delete data: Settings, About, Delete local data. This removes the settings file and the
+knowledge base from your user profile.
+Change the endpoint: Settings, Connection accepts any OpenAI compatible endpoint.
+
+7. CHILDREN
+Sawtivo is a business tool and is not directed at children under 13.
+
+8. CONTACT
+Questions about this policy can be sent to the owner named above.
+
+9. CHANGES
+If this policy changes, the version number and the effective date change with it.

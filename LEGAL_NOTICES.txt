@@ -1,0 +1,35 @@
+SAWTIVO LEGAL NOTICES
+Version 1.0. Effective 1 December 2026.
+Owner: Faraz Ahmed Shakeel
+
+TRADEMARKS
+Sawtivo is an independent product. It is not affiliated with, endorsed by, or
+sponsored by Groq, OpenAI, Microsoft, or any other vendor named in this document.
+All third party names are the property of their respective owners.
+
+THIRD PARTY COMPONENTS
+Sawtivo uses the following open source components under their own licences:
+Python (PSF licence), Tkinter and Tcl/Tk (BSD style licence), NumPy (BSD 3 clause),
+Requests (Apache 2.0), PyAudioWPatch and PortAudio (MIT), pynput (LGPL 3.0).
+The packaged executable also contains the Python runtime and the NumPy runtime.
+
+AUDIO ROUTING
+Sawtivo uses the Windows WASAPI loopback capture path. It captures the audio that your
+speakers are playing. It does not open your microphone, and it cannot hear a room.
+
+DATA HANDLING SUMMARY
+No audio files are created. No recordings are kept. Text is sent to your configured
+endpoint only when you request an answer.
+
+EXPORT CONTROL
+This software contains no encryption beyond the Windows Data Protection API that ships
+with the operating system, and it is not subject to export restrictions beyond those that
+already apply to Windows.
+
+LICENCE
+Sawtivo is licensed, not sold, under the Sawtivo Personal Use License, version 1.0.
+You may install and use it for your own work. You may not resell it, rent it, or present it
+as your own product.
+
+CONTACT
+Faraz Ahmed Shakeel, owner and author.
