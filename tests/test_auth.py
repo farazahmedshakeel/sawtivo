@@ -52,5 +52,47 @@ class TestSignIn(unittest.TestCase):
         self.assertIn("signin", dict(studio.Studio.PAGE_TITLES))
 
 
+def tk_available() -> bool:
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+        root.destroy()
+        return True
+    except Exception:
+        return False
+
+
+@unittest.skipUnless(tk_available(), "Tk needs a screen")
+class TestLoginGate(unittest.TestCase):
+    def setUp(self) -> None:
+        self.home = tempfile.mkdtemp()
+        self.previous = os.environ.get("APPDATA")
+        os.environ["APPDATA"] = self.home
+
+    def tearDown(self) -> None:
+        if self.previous is None:
+            os.environ.pop("APPDATA", None)
+        else:
+            os.environ["APPDATA"] = self.previous
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_wrong_pair_then_the_right_one(self) -> None:
+        import tkinter as tk
+        import studio
+        root = tk.Tk()
+        root.withdraw()
+        gate = studio.LoginGate(root)
+        gate.user_var.set(auth.DEFAULT_USER)
+        gate.password_var.set("wrong")
+        gate.submit()
+        self.assertFalse(gate.allowed)
+        self.assertFalse(gate.finished.get())
+        gate.password_var.set(auth.DEFAULT_PASSWORD)
+        gate.submit()
+        self.assertTrue(gate.allowed)
+        self.assertTrue(gate.finished.get())
+        root.destroy()
+
+
 if __name__ == "__main__":
     unittest.main()
