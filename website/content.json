@@ -70,7 +70,7 @@
     "The microphone stays closed",
     "Audio exists in memory only",
     "The network stays quiet while the app listens",
-No account, and no server run by the author
+"No account, and no server run by the author",
     "The audio buffer is cleared when the window closes"
   ],
   "release": {
