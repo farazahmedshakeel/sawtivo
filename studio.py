@@ -34,6 +34,7 @@ import subprocess
 import sys
 import threading
 import webbrowser
+import zipfile
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -1572,6 +1573,12 @@ class Studio:
                 if isinstance(item, tuple) and item and item[0] == "__deploy_done__":
                     self._deploy_status(bool(item[1]), str(item[2]))
                     continue
+                if isinstance(item, tuple) and item and item[0] == "__builds_progress__":
+                    self._builds_status(True, str(item[1]))
+                    continue
+                if isinstance(item, tuple) and item and item[0] == "__release_done__":
+                    self._builds_status(bool(item[1]), str(item[2]))
+                    continue
                 if isinstance(item, tuple) and item and item[0] == "__done__":
                     code = item[1]
                     self._running = False
@@ -1757,6 +1764,30 @@ class Studio:
                                       font=("Segoe UI", 9), anchor="w", justify="left", wraplength=820)
         self.deploy_status.pack(fill="x", padx=16, pady=(0, 14))
 
+        builds = self.card(page, "The build files people download")
+        builds.pack(fill="x", pady=(12, 0))
+        tk.Label(builds, text=("The setup, the app on its own and Sawtivo Studio sit on one GitHub release. "
+                              "Each one has a fixed address, so you can take it on any computer. "
+                              "Studio keeps the same files, so the app can come back if this PC loses it."),
+                 bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
+                 wraplength=820).pack(fill="x", padx=16)
+        self.builds_label = tk.Label(builds, text="", bg=CARD, fg=MUTED, font=("Segoe UI", 9),
+                                     anchor="w", justify="left", wraplength=820)
+        self.builds_label.pack(fill="x", padx=16, pady=(6, 4))
+        build_row = tk.Frame(builds, bg=CARD)
+        build_row.pack(fill="x", padx=16, pady=(0, 8))
+        self.action(build_row, "Send the build files", self.publish_builds, primary=True).pack(side="left")
+        self.action(build_row, "Take a copy of the setup",
+                    lambda: self.take_build_copy("SawtivoSetup.exe")).pack(side="left", padx=8)
+        self.action(build_row, "Take a copy of Studio",
+                    lambda: self.take_build_copy("SawtivoStudio.exe")).pack(side="left")
+        self.action(build_row, "Take all three",
+                    lambda: self.take_build_copy("Sawtivo-Everything.zip")).pack(side="left", padx=8)
+        self.action(build_row, "Open the download page", self.open_release_page).pack(side="left")
+        self.builds_status = tk.Label(builds, text="Nothing sent yet.", bg=CARD, fg=MUTED,
+                                      font=("Segoe UI", 9), anchor="w", justify="left", wraplength=820)
+        self.builds_status.pack(fill="x", padx=16, pady=(0, 14))
+
         live = self.card(page, "The live site")
         live.pack(fill="x", pady=(12, 0))
         tk.Label(live, text=("Studio reads the words that the site serves, so you edit the copy that is online. "
@@ -1793,6 +1824,7 @@ class Studio:
             var.set(values.get(key, ""))
         self._refresh_site_files()
         self._refresh_site_words()
+        self._refresh_builds()
 
     def _refresh_site_words(self) -> None:
         data = read_site_content(self.project) if self.project else {}
@@ -1913,6 +1945,135 @@ class Studio:
                              f"Sent {len(sent)} files. Cloudflare Pages builds the commit now."))
         except Exception as error:
             self._queue.put(("__deploy_done__", False, str(error)))
+
+    # -- the build files ------------------------------------------------------
+    def _refresh_builds(self) -> None:
+        if not hasattr(self, "builds_label"):
+            return
+        setup = self._find_setup()
+        app = os.path.join(self.project, "dist", "Sawtivo.exe") if self.project else ""
+        studio = os.path.join(self.project, "release", "SawtivoStudio.exe") if self.project else ""
+        lines = [
+            "Setup here: " + (os.path.basename(setup) if setup else "not built yet"),
+            "App here: " + ("dist/Sawtivo.exe" if app and os.path.isfile(app) else "not built yet"),
+            "Studio here: " + ("release/SawtivoStudio.exe" if studio and os.path.isfile(studio) else "not built yet"),
+        ]
+        self.builds_label.configure(text="   |   ".join(lines))
+
+    def _find_setup(self) -> str:
+        folder = os.path.join(self.project, "release") if self.project else ""
+        if not folder or not os.path.isdir(folder):
+            return ""
+        names = sorted(
+            (name for name in os.listdir(folder)
+             if name.lower().startswith("sawtivosetup-") and name.lower().endswith(".exe")),
+            key=lambda name: os.path.getmtime(os.path.join(folder, name)),
+        )
+        return os.path.join(folder, names[-1]) if names else ""
+
+    def _builds_status(self, ok: bool, message: str) -> None:
+        try:
+            self.builds_status.configure(text=message, fg=ACCENT if ok else DANGER)
+        except Exception:
+            pass
+        self.say(message)
+
+    def _release_settings(self) -> Optional[Dict[str, str]]:
+        if not self.save_deploy_settings(quiet=True):
+            return None
+        settings = deploy.load_settings()
+        if not settings.get("github_token"):
+            self._builds_status(False, "Save the site details first. The GitHub token sends the files.")
+            return None
+        return settings
+
+    def build_bundle(self) -> str:
+        """One zip with the setup, the app and Studio, for a new PC."""
+        target = os.path.join(self.project, "release", "Sawtivo-Everything.zip")
+        parts = (
+            (self._find_setup(), "SawtivoSetup.exe"),
+            (os.path.join(self.project, "dist", "Sawtivo.exe"), "Sawtivo.exe"),
+            (os.path.join(self.project, "release", "SawtivoStudio.exe"), "SawtivoStudio.exe"),
+        )
+        missing = [name for path, name in parts if not path or not os.path.isfile(path)]
+        if missing:
+            raise RuntimeError("Build these first: " + ", ".join(missing))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path, name in parts:
+                archive.write(path, name)
+        return target
+
+    def publish_builds(self) -> None:
+        if not self.project:
+            self.say("Open a folder first.")
+            return
+        settings = self._release_settings()
+        if settings is None:
+            return
+        self._builds_status(True, "Preparing the files")
+        threading.Thread(target=self._publish_builds_worker, args=(settings,), daemon=True).start()
+
+    def _publish_builds_worker(self, settings: Dict[str, str]) -> None:
+        try:
+            bundle = self.build_bundle()
+            jobs = (
+                (self._find_setup(), "SawtivoSetup.exe"),
+                (os.path.join(self.project, "dist", "Sawtivo.exe"), "Sawtivo.exe"),
+                (os.path.join(self.project, "release", "SawtivoStudio.exe"), "SawtivoStudio.exe"),
+                (bundle, "Sawtivo-Everything.zip"),
+            )
+            for path, name in jobs:
+                if not os.path.isfile(path):
+                    self._queue.put(("__builds_progress__", f"Skipped {name}, it is not built"))
+                    continue
+                deploy.upload_release_file(
+                    settings, path, name,
+                    report=lambda line: self._queue.put(("__builds_progress__", line)),
+                )
+            self._queue.put(("__release_done__", True,
+                             "All the files are on the website. Any computer can take them now."))
+        except Exception as error:
+            self._queue.put(("__release_done__", False, str(error)))
+
+    def take_build_copy(self, name: str) -> None:
+        if not self.project:
+            self.say("Open a folder first.")
+            return
+        settings = self._release_settings()
+        if settings is None:
+            return
+        folder = filedialog.askdirectory(title="Where should the copy go?", initialdir=self.project)
+        if not folder:
+            return
+        self._builds_status(True, f"Taking a copy of {name}")
+        threading.Thread(target=self._copy_build_worker, args=(settings, name, folder), daemon=True).start()
+
+    def _copy_build_worker(self, settings: Dict[str, str], name: str, folder: str) -> None:
+        try:
+            path = deploy.download_release_file(
+                settings, name, folder,
+                report=lambda line: self._queue.put(("__builds_progress__", line)),
+            )
+            self._queue.put(("__release_done__", True, f"Saved {path}"))
+        except Exception as error:
+            self._queue.put(("__release_done__", False, str(error)))
+
+    def open_release_page(self) -> None:
+        settings = deploy.load_settings()
+        url = ""
+        try:
+            url = deploy.release_download_url(settings)
+        except Exception:
+            url = ""
+        if not url:
+            messagebox.showinfo(STUDIO_NAME, "Save the site details first.")
+            return
+        try:
+            webbrowser.open(url)
+            self.say(f"Opened {url}")
+        except Exception as error:
+            self.say(f"Could not open the browser: {error}")
 
     def purge_site_cache(self) -> None:
         if not self.save_deploy_settings(quiet=True):

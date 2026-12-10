@@ -431,3 +431,201 @@ def check_github(settings: Dict[str, str]) -> str:
         raise DeployError("GitHub did not describe the repository. Check the token rights.")
     branch = settings.get("github_branch") or data.get("default_branch") or "main"
     return f"{data['full_name']} on {branch}"
+
+
+# ---------------------------------------------------------------------------
+# The build files people download
+# ---------------------------------------------------------------------------
+# The app, its installer and Studio live on one GitHub release, so every file
+# has a fixed address that works from any computer. Cloudflare serves the site;
+# GitHub serves the files. GitHub allows 2 GB for one file, so the setup fits
+# with room to spare, and a Worker request never has to carry it.
+
+RELEASE_TAG = "app"
+RELEASE_NAME = "Sawtivo for Windows"
+PUBLIC_ASSET = "SawtivoSetup.exe"
+
+
+def _gh_url(settings: Dict[str, str], path: str) -> str:
+    owner, repo = parse_repo(settings.get("github_repo", ""))
+    return f"{GITHUB_API}/repos/{owner}/{repo}{path}"
+
+
+def release_assets(settings: Dict[str, str], tag: str = RELEASE_TAG) -> List[Dict[str, Any]]:
+    """The files on the release, newest first. An empty list when there is none."""
+    if not settings.get("github_token"):
+        raise DeployError("Add a GitHub token first, so the files can be read.")
+    try:
+        data = _request("GET", _gh_url(settings, f"/releases/tags/{urllib.parse.quote(tag)}"),
+                        settings["github_token"], None, _github_headers())
+    except DeployError as error:
+        if "returned 404" in str(error):
+            return []
+        raise
+    assets = data.get("assets") if isinstance(data, dict) else None
+    found: List[Dict[str, Any]] = []
+    for asset in assets or []:
+        if not isinstance(asset, dict) or not asset.get("name"):
+            continue
+        found.append({
+            "name": str(asset["name"]),
+            "size": int(asset.get("size") or 0),
+            "updated": str(asset.get("updated_at") or ""),
+            "id": int(asset.get("id") or 0),
+            "download": str(asset.get("browser_download_url") or ""),
+        })
+    found.sort(key=lambda item: item["name"].lower())
+    return found
+
+
+def ensure_release(settings: Dict[str, str], tag: str = RELEASE_TAG) -> Dict[str, Any]:
+    """Make the release if it is not there, and return it."""
+    if not settings.get("github_token"):
+        raise DeployError("Add a GitHub token first, so the files can be sent.")
+    url = _gh_url(settings, f"/releases/tags/{urllib.parse.quote(tag)}")
+    try:
+        data = _request("GET", url, settings["github_token"], None, _github_headers())
+        if isinstance(data, dict) and data.get("id"):
+            return data
+    except DeployError as error:
+        if "returned 404" not in str(error):
+            raise
+    payload = {
+        "tag_name": tag,
+        "name": RELEASE_NAME,
+        "body": "The Sawtivo setup, the app on its own and Sawtivo Studio.",
+        "draft": False,
+        "prerelease": False,
+        "make_latest": "true",
+    }
+    data = _request("POST", _gh_url(settings, "/releases"), settings["github_token"],
+                    payload, _github_headers())
+    if not isinstance(data, dict) or not data.get("id"):
+        raise DeployError("GitHub did not make the release. Check the token rights.")
+    return data
+
+
+def _send_bytes(settings: Dict[str, str], url: str, blob: bytes) -> Dict[str, Any]:
+    """One binary upload, with the token kept out of every message."""
+    headers = {
+        "Authorization": "Bearer " + settings.get("github_token", ""),
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": USER_AGENT,
+        "Content-Type": "application/octet-stream",
+        "Content-Length": str(len(blob)),
+    }
+    request = urllib.request.Request(url, data=blob, method="POST", headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as error:
+        detail = ""
+        try:
+            parsed = json.loads(error.read().decode("utf-8", "replace"))
+            if isinstance(parsed, dict):
+                detail = str(parsed.get("message") or "")
+        except Exception:
+            detail = ""
+        raise DeployError(f"GitHub refused the file. {error.code}. {detail}".strip())
+    except urllib.error.URLError as error:
+        raise DeployError(f"Could not reach GitHub. {error.reason}")
+    try:
+        data = json.loads(raw.decode("utf-8", "replace"))
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def upload_release_file(settings: Dict[str, str], path: str, name: str = "",
+                        tag: str = RELEASE_TAG, keep_old: bool = False,
+                        report=None) -> Dict[str, Any]:
+    """Put one file on the release, replacing the file with the same name.
+
+    ``report`` is called with a short line before each step, so a window can
+    show progress on a slow upload.
+    """
+    if not os.path.isfile(path):
+        raise DeployError(f"There is no file at {path}.")
+    asset = (name or os.path.basename(path)).strip().replace("/", "-")
+    if not asset:
+        raise DeployError("The file needs a name.")
+    release = ensure_release(settings, tag)
+    if report:
+        report(f"Checking {asset}")
+    for existing in release_assets(settings, tag):
+        if existing["name"].lower() == asset.lower() and not keep_old:
+            if report:
+                report(f"Replacing the old {asset}")
+            _request("DELETE", _gh_url(settings, f"/releases/assets/{existing['id']}"),
+                     settings["github_token"], None, _github_headers())
+    with open(path, "rb") as handle:
+        blob = handle.read()
+    if report:
+        report(f"Sending {asset}, {len(blob) / (1024 * 1024):.1f} MB")
+    url = ("https://uploads.github.com/repos/{owner}/{repo}/releases/{id}/assets?name={name}"
+           ).format(owner=parse_repo(settings.get("github_repo", ""))[0],
+                    repo=parse_repo(settings.get("github_repo", ""))[1],
+                    id=release["id"], name=urllib.parse.quote(asset))
+    data = _send_bytes(settings, url, blob)
+    if not data.get("name"):
+        raise DeployError(f"GitHub did not keep {asset}. Try again.")
+    if report:
+        report(f"{asset} is on the site")
+    return {"name": str(data["name"]), "size": int(data.get("size") or len(blob)),
+            "download": str(data.get("browser_download_url") or "")}
+
+
+def release_download_url(settings: Dict[str, str], name: str = "") -> str:
+    """The one address that always serves the newest file with that name."""
+    owner, repo = parse_repo(settings.get("github_repo", ""))
+    base = f"https://github.com/{owner}/{repo}/releases/latest/download"
+    if not name:
+        return f"https://github.com/{owner}/{repo}/releases/latest"
+    return f"{base}/{urllib.parse.quote(name)}"
+
+
+def download_release_file(settings: Dict[str, str], name: str, folder: str,
+                          report=None) -> str:
+    """Save a copy of one download on this PC. Returns the file path."""
+    target = os.path.join(folder, os.path.basename(name))
+    os.makedirs(folder, exist_ok=True)
+    url = release_download_url(settings, name)
+    if report:
+        report(f"Taking a copy of {name}")
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response, open(target, "wb") as handle:
+            shutil_copy(response, handle)
+    except urllib.error.HTTPError as error:
+        raise DeployError(f"The download answered {error.code}. Send the files first.")
+    except urllib.error.URLError as error:
+        raise DeployError(f"Could not reach the download. {error.reason}")
+    if os.path.getsize(target) == 0:
+        raise DeployError("The download was empty. Try again.")
+    if report:
+        report(f"Saved {target}")
+    return target
+
+
+def shutil_copy(source, target) -> None:
+    """Copy a download in blocks, so a big file needs little memory."""
+    while True:
+        block = source.read(1024 * 256)
+        if not block:
+            break
+        target.write(block)
+
+
+def check_download(settings: Dict[str, str], name: str) -> str:
+    """Ask the download address what it would send, without taking the file."""
+    url = release_download_url(settings, name)
+    request = urllib.request.Request(url, method="GET", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=40) as response:
+            size = int(response.headers.get("Content-Length") or 0)
+    except urllib.error.HTTPError as error:
+        raise DeployError(f"The download address answered {error.code}. Send the files first.")
+    except urllib.error.URLError as error:
+        raise DeployError(f"Could not reach the download address. {error.reason}")
+    return f"The download answers. {name}, {size / (1024 * 1024):.1f} MB"

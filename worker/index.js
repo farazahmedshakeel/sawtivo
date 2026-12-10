@@ -286,6 +286,40 @@ async function adminRoute(request, env, url) {
     });
   }
 
+  /* The build files sit on one GitHub release, so a big setup never goes
+     through the Worker. This route only lists them, with the address of each. */
+  if (path === "/api/admin/files") {
+    const { owner, name, full } = repoParts(env);
+    if (!env.GITHUB_TOKEN || !full) {
+      return json({ ok: false, error: "The Worker has no GitHub token yet, so the file list cannot be read." }, 503);
+    }
+    const response = await fetch(
+      `https://api.github.com/repos/${owner}/${name}/releases/tags/app`,
+      { headers: ghHeaders(env) }
+    );
+    if (response.status === 404) {
+      return json({ ok: true, release: "", files: [], note: "No build files are on the release yet." });
+    }
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const why = (data && data.message) || `GitHub returned ${response.status}`;
+      return json({ ok: false, error: why }, 502);
+    }
+    const files = ((data && data.assets) || []).map((asset) => ({
+      name: String(asset.name || ""),
+      size: Number(asset.size || 0),
+      updated: String(asset.updated_at || ""),
+      public: String(asset.name || "") === "SawtivoSetup.exe",
+      download: String(asset.browser_download_url || "")
+    })).sort((left, right) => left.name.localeCompare(right.name));
+    return json({
+      ok: true,
+      release: data && data.html_url ? String(data.html_url) : "",
+      page: `https://github.com/${owner}/${name}/releases/latest`,
+      files
+    });
+  }
+
   if (path === "/api/admin/content" && request.method === "GET") {
     const relative = `${env.SITE_PATH || "website"}/content.json`;
     if (env.GITHUB_TOKEN) {

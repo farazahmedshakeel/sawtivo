@@ -86,15 +86,29 @@ Open `/admin`, sign in, change a field and press **Save changes to GitHub**. The
 
 Studio also has a **Website** page for the same file, for the PC that builds the product.
 
-## 7. The download button
+## 7. The download button and the build files
 
-The button points at `https://github.com/farazahmedshakeel/sawtivo/releases/latest/download/SawtivoSetup.exe`.
+All the build files sit on one GitHub release, tag `app`. Studio makes the release the first time it sends a build.
 
-1. Open **Releases**, then **Draft a new release**, tag `v1.0.0`.
-2. Upload `release/SawtivoSetup-1.0.0.exe` and rename it to `SawtivoSetup.exe` in the upload box.
-3. Publish the release.
+| File | Who uses it |
+| --- | --- |
+| `SawtivoSetup.exe` | The customer. The only file the public site links to. |
+| `Sawtivo.exe` | The app without an install. |
+| `SawtivoStudio.exe` | The creator panel. Admin only. |
+| `Sawtivo-Everything.zip` | All three, for a new PC. |
 
-The address then always serves the newest upload. The setup file is not in the repository, because it is a build result. The release holds the customer app only. It holds no Studio file.
+The addresses never change:
+
+- Setup: `https://github.com/farazahmedshakeel/sawtivo/releases/latest/download/SawtivoSetup.exe`
+- Every file: `https://github.com/farazahmedshakeel/sawtivo/releases/latest`
+
+To send a build, open **Website** in Studio and press **Send the build files**. Studio zips the three files, replaces the old copies and keeps the addresses. The same page has **Take a copy of the setup**, **Take a copy of Studio** and **Take all three**, so the app can come back on any PC.
+
+The browser admin page lists the same files under **Files to download**, so you can take them on a computer that has no Studio and no token.
+
+From a terminal: `python tools/publish_release.py`.
+
+The setup file is not in the repository, because it is a build result.
 
 ## Notes
 

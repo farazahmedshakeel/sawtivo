@@ -175,6 +175,48 @@
     }
   }
 
+  function humanSize(bytes) {
+    var value = Number(bytes) || 0;
+    if (value >= 1024 * 1024) return (value / (1024 * 1024)).toFixed(1) + " MB";
+    if (value >= 1024) return Math.round(value / 1024) + " KB";
+    return value + " B";
+  }
+
+  async function loadFiles() {
+    var host = document.getElementById("file-facts");
+    var note = document.getElementById("files-note");
+    if (!host) return;
+    say("Checking the files", "", note);
+    try {
+      var data = await api("/api/admin/files");
+      host.replaceChildren();
+      (data.files || []).forEach(function (file) {
+        var row = document.createElement("div");
+        var name = document.createElement("dt");
+        name.textContent = file.name;
+        var value = document.createElement("dd");
+        var link = document.createElement("a");
+        link.href = file.download;
+        link.textContent = "Download" + "  " + humanSize(file.size);
+        link.target = "_blank";
+        link.rel = "noopener";
+        value.appendChild(link);
+        value.appendChild(document.createTextNode(file.public ? "  Everyone can get this one." : "  For the owner."));
+        row.appendChild(name);
+        row.appendChild(value);
+        host.appendChild(row);
+      });
+      if (data.page) document.getElementById("open-release").href = data.page;
+      if (!data.files || !data.files.length) {
+        say(data.note || "No build files are there yet. Send them from Sawtivo Studio.", "warn", note);
+      } else {
+        say(data.files.length + " files. Each link works from any computer.", "good", note);
+      }
+    } catch (error) {
+      say("Could not read the files: " + error.message, "bad", note);
+    }
+  }
+
   async function loadContent() {
     say("Loading the page words");
     var data = await api("/api/admin/content");
@@ -251,6 +293,7 @@
       showApp(true);
       say("Signed in.", "good", loginStatus);
       await loadStatus();
+      loadFiles();
       try { await loadContent(); } catch (error) { say(error.message, "bad"); }
     } catch (error) {
       say(error.message, "bad", loginStatus);
@@ -273,6 +316,8 @@
     });
     document.getElementById("save-signin").addEventListener("click", saveSignin);
     document.getElementById("purge").addEventListener("click", purge);
+    var refreshFiles = document.getElementById("refresh-files");
+    if (refreshFiles) refreshFiles.addEventListener("click", loadFiles);
     document.getElementById("copy-download").addEventListener("click", function () {
       var link = document.getElementById("downloadUrl").value.trim();
       if (!link) return;
@@ -294,6 +339,7 @@
     showApp(true);
     document.getElementById("new-user").value = data.user || "";
     loadStatus();
+    loadFiles();
     loadContent().catch(function (error) { say(error.message, "bad"); });
   }).catch(function () {
     showApp(false);
