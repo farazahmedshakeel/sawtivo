@@ -1,5 +1,6 @@
 /* Sawtivo website
-   Palette and type follow the desktop app, so the site and the product match. */
+   Palette follows the desktop app, so the site and the product match.
+   The two fonts load from assets/fonts.css, which is self hosted. */
 
 :root {
   --paper: #F6F8F6;
@@ -23,8 +24,8 @@
   --warn: #8A5A00;
   --danger: #A8202A;
   color-scheme: light;
-  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  --sans: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Fraunces", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: "Public Sans", "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: "Cascadia Mono", Consolas, monospace;
   --wide: 1120px;
   --pad: clamp(20px, 5vw, 44px);

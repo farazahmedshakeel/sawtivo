@@ -1,15 +1,11 @@
 /* Day and night on the site, using the same two palettes as the app.
-   The choice is kept in this browser. A first visit follows Windows. */
+   The choice is kept in this browser. A first visit is light. */
 
 (function () {
   "use strict";
 
   var KEY = "sawtivoTheme";
   var root = document.documentElement;
-
-  function systemTheme() {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
 
   function paint(theme) {
     root.setAttribute("data-theme", theme);
@@ -24,12 +20,12 @@
 
   var saved = null;
   try { saved = window.localStorage.getItem(KEY); } catch (error) { saved = null; }
-  paint(saved === "dark" || saved === "light" ? saved : systemTheme());
+  paint(saved === "dark" ? "dark" : "light");
 
   document.addEventListener("DOMContentLoaded", function () {
     var button = document.getElementById("theme-toggle");
     if (!button) return;
-    paint(root.getAttribute("data-theme") || systemTheme());
+    paint(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
     button.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       paint(next);

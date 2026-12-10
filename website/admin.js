@@ -1,4 +1,4 @@
-/* The site admin. Sign in with the user name and password, then edit the page.
+/* The site admin. Sign in with the email and password, then edit the page.
    Every save goes to the Worker, the Worker commits content.json with its own
    token, and Cloudflare deploys the commit. No key is typed in this page. */
 
@@ -85,51 +85,77 @@
     return wrap;
   }
 
-  function renderList(hostId, key, titleLabel, bodyLabel, addLabel) {
-    var host = document.getElementById(hostId);
-    if (!host) return;
-    var items = Array.isArray(pick(content, key)) ? pick(content, key).slice() : [];
-    if (key === "faq") {
-      items = items.map(function (item) { return { q: item.q || "", a: item.a || "" }; });
-    }
+  var LISTS = {
+    features: { host: "feature-fields", head: "Feature", body: "Description", add: "Add a feature", keys: ["title", "body"] },
+    flow: { host: "flow-fields", head: "Moment", body: "What happens", add: "Add a moment", keys: ["title", "body"] },
+    measure: { host: "measure-fields", head: "Figure", body: "What it means", add: "Add a figure", keys: ["value", "label"] },
+    faq: { host: "faq-fields", head: "Question", body: "Answer", add: "Add a question", keys: ["q", "a"] }
+  };
 
-    function draw() {
-      host.replaceChildren();
-      items.forEach(function (item, index) {
-        var box = document.createElement("div");
-        box.className = "panel";
-        if (key === "faq") {
-          box.appendChild(field(titleLabel + " " + (index + 1), item.q, function (value) { item.q = value; }));
-          box.appendChild(field(bodyLabel, item.a, function (value) { item.a = value; }, true));
-        } else {
-          box.appendChild(field(titleLabel + " " + (index + 1), item.title, function (value) { item.title = value; }));
-          box.appendChild(field(bodyLabel, item.body, function (value) { item.body = value; }, true));
-        }
-        var remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "button button-quiet";
-        remove.textContent = "Remove this one";
-        remove.addEventListener("click", function () {
-          items.splice(index, 1);
-          put(content, key, items);
-          draw();
-        });
-        box.appendChild(remove);
-        host.appendChild(box);
-      });
-      var add = document.createElement("button");
-      add.type = "button";
-      add.className = "button button-quiet";
-      add.textContent = addLabel;
-      add.addEventListener("click", function () {
-        items.push(key === "faq" ? { q: "", a: "" } : { title: "", body: "" });
+  function drawList(key) {
+    var config = LISTS[key];
+    var host = document.getElementById(config.host);
+    if (!host || !content) return;
+    var items = Array.isArray(pick(content, key)) ? pick(content, key) : [];
+    var headKey = config.keys[0];
+    var bodyKey = config.keys[1];
+
+    host.replaceChildren();
+    items.forEach(function (item, index) {
+      var box = document.createElement("div");
+      box.className = "panel";
+      box.appendChild(field(config.head + " " + (index + 1), item[headKey], function (value) {
+        item[headKey] = value;
         put(content, key, items);
-        draw();
+      }));
+      box.appendChild(field(config.body, item[bodyKey], function (value) {
+        item[bodyKey] = value;
+        put(content, key, items);
+      }, true));
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "button button-quiet";
+      remove.textContent = "Remove this one";
+      remove.addEventListener("click", function () {
+        items.splice(index, 1);
+        put(content, key, items);
+        drawList(key);
       });
-      host.appendChild(add);
-    }
+      box.appendChild(remove);
+      host.appendChild(box);
+    });
+    var add = document.createElement("button");
+    add.type = "button";
+    add.className = "button button-quiet";
+    add.textContent = config.add;
+    add.addEventListener("click", function () {
+      var blank = {};
+      blank[headKey] = "";
+      blank[bodyKey] = "";
+      items.push(blank);
+      put(content, key, items);
+      drawList(key);
+    });
+    host.appendChild(add);
+  }
 
-    draw();
+  function renderLists() {
+    Object.keys(LISTS).forEach(drawList);
+  }
+
+  function fillSafety() {
+    var box = document.getElementById("safety");
+    if (!box || !content) return;
+    var lines = pick(content, "safety");
+    box.value = Array.isArray(lines) ? lines.join("\n") : "";
+  }
+
+  function collectSafety() {
+    var box = document.getElementById("safety");
+    if (!box || !content) return;
+    put(content, "safety", box.value.split("\n").map(function (line) {
+      return line.trim();
+    }).filter(Boolean));
   }
 
   async function loadStatus() {
@@ -154,8 +180,8 @@
     var data = await api("/api/admin/content");
     content = JSON.parse(data.content);
     fillContentFields();
-    renderList("feature-fields", "features", "Feature", "Description", "Add a feature");
-    renderList("faq-fields", "faq", "Question", "Answer", "Add a question");
+    fillSafety();
+    renderLists();
     say("Loaded the words from the " + (data.source === "github" ? "repository" : "live site") + ".", "good");
   }
 
@@ -165,6 +191,7 @@
       return;
     }
     collectContentFields();
+    collectSafety();
     say("Saving");
     try {
       var data = await api("/api/admin/content", {

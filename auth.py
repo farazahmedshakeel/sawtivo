@@ -6,9 +6,10 @@ One user name and one password. The first launch uses the pair below. The
 person who is already signed in can change both from the Studio panel, and the
 old password is not asked for, because the panel already proves who it is.
 
-The password is never kept as text. Only a PBKDF2 hash and a random salt are
-written, in %APPDATA%\\SawtivoStudio\\signin.json. The same default pair opens
-the website admin page.
+The first pair is the owner email and the setup password. The password is never
+kept as text. Only a PBKDF2 hash and a random salt are written, in
+%APPDATA%\\SawtivoStudio\\signin.json. The same pair opens the website admin
+page.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ import secrets
 from datetime import datetime
 from typing import Any, Dict
 
-DEFAULT_USER = "Bigdaddy69"
+DEFAULT_USER = "Frazahmed463@gmail.com"
 DEFAULT_PASSWORD = "Bigdaddy69"
 ITERATIONS = 240_000
 KEY_BYTES = 32

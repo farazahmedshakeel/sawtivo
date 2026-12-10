@@ -1,6 +1,6 @@
 /* Sawtivo Worker
    Serves the static site from the assets binding and answers the admin API.
-   The admin page signs in with a user name and password. The GitHub token and
+   The admin page signs in with an email and a password. The GitHub token and
    the Cloudflare token stay here as Worker secrets, so nobody pastes them into
    a browser. */
 
@@ -13,9 +13,10 @@ const SECURITY_HEADERS = {
 
 const COOKIE_NAME = "sv_admin";
 const SESSION_SECONDS = 12 * 60 * 60;
-const DEFAULT_USER = "Bigdaddy69";
+const DEFAULT_USER = "Frazahmed463@gmail.com";
 const DEFAULT_PASSWORD = "Bigdaddy69";
-const ROUNDS = 150000;
+// Cloudflare Web Crypto refuses a PBKDF2 count above 100000.
+const ROUNDS = 100000;
 
 function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body, null, 2), {
@@ -197,6 +198,22 @@ async function readContent(env) {
   return response.json();
 }
 
+/* The words in the repository are the newest words. A save from the admin page
+   lands there, so the site reads them from GitHub for a minute before asking again. */
+let contentCache = { at: 0, text: "" };
+
+async function liveContent(env) {
+  if (!env.GITHUB_TOKEN) return "";
+  const now = Date.now();
+  if (contentCache.text && now - contentCache.at < 60000) return contentCache.text;
+  const file = await ghRead(env, `${env.SITE_PATH || "website"}/content.json`);
+  if (!file || !file.content) return "";
+  const text = b64ToText(file.content);
+  JSON.parse(text);
+  contentCache = { at: now, text };
+  return text;
+}
+
 async function purgeCache(env) {
   if (!env.CLOUDFLARE_TOKEN) return "The Cloudflare token is not set on the Worker. Nothing was sent.";
   if (!env.CLOUDFLARE_ZONE) return "There is no domain on Cloudflare yet. The cache clear is not needed.";
@@ -233,9 +250,9 @@ async function adminRoute(request, env, url) {
     const body = await request.json().catch(() => ({}));
     const user = String(body.user || "").trim();
     const password = String(body.password || "");
-    if (!user || !password) return json({ ok: false, error: "Type the user name and the password." }, 400);
+    if (!user || !password) return json({ ok: false, error: "Type the email and the password." }, 400);
     const result = await checkSignin(env, user, password);
-    if (!result.ok) return json({ ok: false, error: "That user name and password do not match." }, 401);
+    if (!result.ok) return json({ ok: false, error: "That email and password do not match." }, 401);
     const token = await newSession(env);
     return json({ ok: true, user: result.user }, 200, {
       "Set-Cookie": `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`
@@ -302,7 +319,8 @@ async function adminRoute(request, env, url) {
     const note = String(body.message || "Update the site words");
     const result = await ghWrite(env, relative, JSON.stringify(parsed, null, 2) + "\n", note);
     const link = result && result.commit && result.commit.html_url ? result.commit.html_url : "";
-    return json({ ok: true, commit: link, message: "Saved. Cloudflare deploys this commit." });
+    contentCache = { at: 0, text: "" };
+    return json({ ok: true, commit: link, message: "Saved. The site shows the new words now." });
   }
 
   if (path === "/api/admin/signin" && request.method === "POST") {
@@ -310,7 +328,7 @@ async function adminRoute(request, env, url) {
     const user = String(body.user || "").trim();
     const password = String(body.password || "");
     if (user.length < 3 || user.indexOf(" ") >= 0) {
-      return json({ ok: false, error: "The user name needs 3 characters and no space." }, 400);
+      return json({ ok: false, error: "The email needs 3 characters and no space." }, 400);
     }
     if (password.length < 6) {
       return json({ ok: false, error: "The password needs 6 characters." }, 400);
@@ -347,6 +365,22 @@ export default {
       } catch (error) {
         return json({ ok: false, error: String(error.message || error) }, 500);
       }
+    }
+
+    if (url.pathname === "/content.json") {
+      try {
+        const text = await liveContent(env);
+        if (text) {
+          return new Response(text, {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "no-store",
+              ...SECURITY_HEADERS
+            }
+          });
+        }
+      } catch (error) { /* fall back to the copy that came with the Worker */ }
     }
 
     if (url.pathname === "/api/health") {

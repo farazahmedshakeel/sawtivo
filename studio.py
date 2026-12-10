@@ -2007,7 +2007,7 @@ class Studio:
         grid.pack(fill="x", padx=16, pady=(0, 8))
         self.access_vars: Dict[str, tk.StringVar] = {key: tk.StringVar() for key in ("user", "password", "again")}
         for index, (key, label, secret) in enumerate((
-            ("user", "User name", False),
+            ("user", "Email", False),
             ("password", "New password", True),
             ("again", "New password again", True),
         )):
@@ -2031,7 +2031,7 @@ class Studio:
         tk.Label(rules, text=(
             f"{auth.signin_path()}\n"
             "Only a PBKDF2 hash and a random salt are written, so the password itself is never on disk.\n"
-            "The first launch uses Bigdaddy69 for both boxes. Change the pair after the first sign in."
+            "The first launch uses the owner email and the setup password. Change the pair after the first sign in."
         ), bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
             wraplength=820).pack(fill="x", padx=16, pady=(0, 14))
         return page
@@ -2214,7 +2214,7 @@ class LoginGate:
         self.user_var = tk.StringVar()
         self.password_var = tk.StringVar()
         self.user_entry = None
-        for label, var, secret in (("User name", self.user_var, False),
+        for label, var, secret in (("Email", self.user_var, False),
                                     ("Password", self.password_var, True)):
             tk.Label(self.frame, text=label, bg=CREAM, fg=MUTED, font=("Segoe UI", 9),
                      anchor="w").pack(fill="x", pady=(8, 3))
@@ -2232,7 +2232,7 @@ class LoginGate:
         tk.Button(self.frame, text="Sign in", command=self.submit, relief="flat", bd=0, cursor="hand2",
                   bg=ACCENT, fg="#FFFFFF", activebackground="#0B5944", activeforeground="#FFFFFF",
                   font=("Segoe UI", 10, "bold"), pady=9).pack(fill="x", pady=(14, 0))
-        tk.Label(self.frame, text="The first pair is Bigdaddy69 for both boxes. Change it on the Sign in page.",
+        tk.Label(self.frame, text="Use the owner email and the setup password. Change the pair on the Sign in page.",
                  bg=CREAM, fg=MUTED, font=("Segoe UI", 8), anchor="w", justify="left",
                  wraplength=360).pack(fill="x", pady=(12, 0))
 

@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Sawtivo site admin</title>
 <link rel="icon" href="assets/sawtivo.ico">
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="styles.css">
 <script src="theme-boot.js"></script>
 </head>
@@ -30,8 +31,8 @@
     <p class="hint">This page changes the words on the public site. The keys are held on the server, so there is nothing to paste here.</p>
     <form id="login-form" autocomplete="on">
       <div class="field">
-        <label for="user">User name</label>
-        <input id="user" name="user" autocomplete="username" spellcheck="false" required>
+        <label for="user">Email</label>
+        <input id="user" name="user" type="email" autocomplete="username" spellcheck="false" required>
       </div>
       <div class="field">
         <label for="password">Password</label>
@@ -42,7 +43,7 @@
         <span class="status" id="login-status" role="status" aria-live="polite"></span>
       </div>
     </form>
-    <p class="small">The same user name and password open Sawtivo Studio on the creator's PC.</p>
+    <p class="small">The same email and password open Sawtivo Studio on the creator's PC.</p>
   </section>
 
   <div class="admin-shell" id="admin-app" hidden>
@@ -53,9 +54,12 @@
         <li><a href="#home">Home page</a></li>
         <li><a href="#release">Download</a></li>
         <li><a href="#features">What it does</a></li>
+        <li><a href="#answers">How it answers</a></li>
+        <li><a href="#numbers">The numbers</a></li>
+        <li><a href="#privacy">Privacy lines</a></li>
         <li><a href="#questions">Questions</a></li>
         <li><a href="#footer">Footer</a></li>
-        <li><a href="#access">User name and password</a></li>
+        <li><a href="#access">Email and password</a></li>
       </ol>
       <p class="rail-note">Every save is a commit. Cloudflare deploys it and serves the new page.</p>
     </aside>
@@ -82,6 +86,16 @@
       <section class="panel" id="home">
         <h2>Home page</h2>
         <p class="hint">The first screen. Keep the heading short and put the promise in the paragraph.</p>
+        <div class="two">
+          <div class="field">
+            <label for="brandName">Site name</label>
+            <input id="brandName" data-content="brand.name" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="brandTagline">Small line under the name</label>
+            <input id="brandTagline" data-content="brand.tagline" autocomplete="off">
+          </div>
+        </div>
         <div class="field">
           <label for="eyebrow">Small line above the heading</label>
           <input id="eyebrow" data-content="hero.eyebrow" autocomplete="off">
@@ -150,6 +164,27 @@
         <div id="feature-fields"></div>
       </section>
 
+      <section class="panel" id="answers">
+        <h2>How it answers</h2>
+        <p class="hint">The three moments in a call. A short title and two sentences each.</p>
+        <div id="flow-fields"></div>
+      </section>
+
+      <section class="panel" id="numbers">
+        <h2>The numbers</h2>
+        <p class="hint">The three figures in the dark band. The number, then what it means.</p>
+        <div id="measure-fields"></div>
+      </section>
+
+      <section class="panel" id="privacy">
+        <h2>Privacy lines</h2>
+        <p class="hint">The list with ticks. One line each.</p>
+        <div class="field">
+          <label for="safety">Lines, one on each row</label>
+          <textarea id="safety" rows="6"></textarea>
+        </div>
+      </section>
+
       <section class="panel" id="questions">
         <h2>Questions</h2>
         <p class="hint">The answers people look for before they download. Keep each answer under four sentences.</p>
@@ -179,12 +214,12 @@
       </section>
 
       <section class="panel" id="access">
-        <h2>User name and password</h2>
+        <h2>Email and password</h2>
         <p class="hint">You are signed in, so the old password is not asked for. Type the new pair and press Save.</p>
         <div class="two">
           <div class="field">
-            <label for="new-user">New user name</label>
-            <input id="new-user" autocomplete="off" spellcheck="false">
+            <label for="new-user">New email</label>
+            <input id="new-user" type="email" autocomplete="off" spellcheck="false">
           </div>
           <div class="field">
             <label for="new-password">New password</label>

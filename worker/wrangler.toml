@@ -13,7 +13,7 @@ run_worker_first = ["/api/*"]
 enabled = true
 
 [vars]
-GITHUB_REPO = "farazahmedshakeel/Farazahmed"
+GITHUB_REPO = "farazahmedshakeel/sawtivo"
 GITHUB_BRANCH = "main"
 SITE_PATH = "website"
 CLOUDFLARE_ZONE = ""

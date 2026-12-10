@@ -4,13 +4,13 @@
     "tagline": "Live call assistant for Windows"
   },
   "hero": {
-    "eyebrow": "Windows 10 and 11 PCs",
+    "eyebrow": "Windows 10 and 11",
     "title": "Answers while the call is still going",
     "body": "Sawtivo listens to your speaker, keeps the last 35 seconds in memory, and drafts a reply you can say out loud. Press the shortcut when the customer pauses. The answer is on screen before they finish their sentence.",
     "primaryLabel": "Download for Windows",
-    "primaryUrl": "https://github.com/farazahmedshakeel/Farazahmed/releases/latest/download/SawtivoSetup.exe",
+    "primaryUrl": "https://github.com/farazahmedshakeel/sawtivo/releases/latest/download/SawtivoSetup.exe",
     "secondaryLabel": "Read the guide",
-    "secondaryUrl": "https://github.com/farazahmedshakeel/Farazahmed/blob/main/GUIDE.md"
+    "secondaryUrl": "https://github.com/farazahmedshakeel/sawtivo/blob/main/GUIDE.md"
   },
   "measure": [
     {
@@ -48,14 +48,14 @@
       "body": "The speaker button reads the reply with the voice already installed in Windows. Copy and save are one click away, and the save file keeps what the app heard."
     },
     {
-      "title": "Stays out of the way",
+      "title": "Stays in a small window",
       "body": "A small window that can sit above other apps, with a memory meter, a transcript you can open, and a shortcut you can change."
     }
   ],
   "flow": [
     {
       "title": "While it listens",
-      "body": "Sawtivo keeps a rolling window of the call in your RAM. The network stays quiet. The audio stays on the computer until you ask for an answer."
+      "body": "Sawtivo keeps a rolling window of the call in your RAM. The app sends nothing out. The audio stays on the computer until you ask for an answer."
     },
     {
       "title": "When you press the key",
@@ -69,15 +69,15 @@
   "safety": [
     "The microphone stays closed",
     "Audio exists in memory only",
-    "The network stays quiet while the app listens",
-    "No account, and no server run by the author",
+    "The app sends nothing while it listens",
+    "The app runs on your PC, with no account to make",
     "The audio buffer is cleared when the window closes"
   ],
   "release": {
     "version": "1.0.0",
     "size": "34 MB",
     "date": "December 2026",
-    "downloadUrl": "https://github.com/farazahmedshakeel/Farazahmed/releases/latest/download/SawtivoSetup.exe",
+    "downloadUrl": "https://github.com/farazahmedshakeel/sawtivo/releases/latest/download/SawtivoSetup.exe",
     "requirements": "Windows 10 or 11, 64 bit. One active speaker or headphone device. An internet connection when you ask for an answer.",
     "notes": [
       "First public build",
@@ -114,7 +114,7 @@
   "footer": {
     "owner": "Faraz Ahmed",
     "email": "Frazahmed463@gmail.com",
-    "githubUrl": "https://github.com/farazahmedshakeel/Farazahmed",
+    "githubUrl": "https://github.com/farazahmedshakeel/sawtivo",
     "note": "Sawtivo is licensed under the Sawtivo Personal Use License 1.0"
   }
 }

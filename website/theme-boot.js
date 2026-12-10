@@ -1,11 +1,9 @@
-/* Runs before the page is drawn, so a saved choice never flashes the other palette. */
+/* Runs before the page is drawn, so a saved choice never flashes the other palette.
+   The first visit is light. Only a saved choice changes it. */
 
 (function () {
   "use strict";
-  try {
-    var saved = window.localStorage.getItem("sawtivoTheme");
-    if (saved === "dark" || saved === "light") {
-      document.documentElement.setAttribute("data-theme", saved);
-    }
-  } catch (error) { /* private mode */ }
+  var saved = null;
+  try { saved = window.localStorage.getItem("sawtivoTheme"); } catch (error) { saved = null; }
+  document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
 })();
