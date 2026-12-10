@@ -51,7 +51,9 @@ The workflow in `.github/workflows/deploy.yml` sends the Worker and the site to 
 3. Press **New repository secret** and add `CLOUDFLARE_API_TOKEN` with your Cloudflare API token.
 4. Press **New repository secret** again and add `CLOUDFLARE_ACCOUNT_ID` with your account id.
 
-From then on, a push to `main` deploys by itself. The run shows under the **Actions** tab. You can also press **Run workflow** there to deploy without a new commit.
+Both secrets are already set on the repository, and one run has finished green. From now on, a push to `main` that touches `website/` or `worker/` deploys by itself. The run shows under the **Actions** tab. You can also press **Run workflow** there to deploy without a new commit.
+
+`python tools/set_actions_secrets.py` sets both secrets again from the sealed Studio settings. `python tools/deploy_now.py` deploys from this PC instead.
 
 The token needs these rights:
 
