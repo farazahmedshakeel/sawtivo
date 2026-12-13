@@ -49,7 +49,7 @@ STUDIO_VERSION = "1.0.0"
 REQUIRED_SOURCE = ("sawtivo.py", "installer.py")
 TEXT_SUFFIXES = {".py", ".md", ".txt", ".bat", ".spec", ".json", ".cfg", ".ini", ".ps1",
                  ".html", ".css", ".js", ".svg"}
-SKIP_DIRS = {".git", ".freebuff", "__pycache__", "build", "dist", "release", ".studio-backups",
+SKIP_DIRS = {".git", "__pycache__", "build", "dist", "release", ".studio-backups",
              "screenshots", ".idea", ".vscode", "node_modules"}
 BACKUP_DIR_NAME = ".studio-backups"
 BRAND_KEYS = ("APP_NAME", "APP_TAGLINE", "APP_VERSION", "APP_OWNER")
@@ -2238,6 +2238,13 @@ class Studio:
         self.access_status.configure(text="Saved. The new pair works now.", fg=ACCENT)
         self.say(f"The pair is saved for {user}.")
 
+    def close_window(self) -> None:
+        """The X button after sign in. Close the panel at once."""
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+
     def lock_panel(self) -> None:
         """Close Studio. The next launch asks for the pair again."""
         if messagebox.askyesno(STUDIO_NAME, "Close Studio now? The next launch asks for the user name and password."):
@@ -2470,6 +2477,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         root.destroy()
         return 1
     app = Studio(root, project)
+    # The sign in window left its own close handler on the window. Replace it,
+    # so the X button closes the panel and not the empty sign in frame.
+    root.protocol("WM_DELETE_WINDOW", app.close_window)
     if not project:
         root.after(400, app.pick_project)
     root.mainloop()
