@@ -5,7 +5,7 @@ import http.cookiejar
 import json
 import urllib.request
 
-BASE = "https://sawtivo.lmitcafe.workers.dev"
+BASE = "https://sawtivo.obiz.workers.dev"
 JAR = http.cookiejar.CookieJar()
 OPEN = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(JAR))
 
@@ -26,7 +26,7 @@ def live():
         return json.loads(response.read())
 
 
-print("login:", call("/api/admin/login", {"user": "Bigdaddy69", "password": "Bigdaddy69"}))
+print("login:", call("/api/admin/login", {"user": "Frazahmed463@gmail.com", "password": "Bigdaddy69@@"}))
 print("status:", call("/api/admin/status"))
 loaded = call("/api/admin/content")
 print("source:", loaded["source"])

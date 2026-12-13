@@ -14,7 +14,7 @@ const SECURITY_HEADERS = {
 const COOKIE_NAME = "sv_admin";
 const SESSION_SECONDS = 12 * 60 * 60;
 const DEFAULT_USER = "Frazahmed463@gmail.com";
-const DEFAULT_PASSWORD = "Bigdaddy69";
+const DEFAULT_PASSWORD = "Bigdaddy69@@";
 // Cloudflare Web Crypto refuses a PBKDF2 count above 100000.
 const ROUNDS = 100000;
 

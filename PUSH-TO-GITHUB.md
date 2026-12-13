@@ -35,7 +35,7 @@ Sawtivo Studio and the website admin ask for the same email and password before 
 
 ```
 Email:    Frazahmed463@gmail.com
-Password: Bigdaddy69
+Password: Bigdaddy69@@
 ```
 
 On the **Email and password** page you can set a new pair. The old password is not asked for, because the panel already proves who you are. Studio keeps only a hash, in `%APPDATA%\SawtivoStudio\signin.json`.

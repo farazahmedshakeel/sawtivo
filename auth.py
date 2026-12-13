@@ -24,7 +24,7 @@ from datetime import datetime
 from typing import Any, Dict
 
 DEFAULT_USER = "Frazahmed463@gmail.com"
-DEFAULT_PASSWORD = "Bigdaddy69"
+DEFAULT_PASSWORD = "Bigdaddy69@@"
 ITERATIONS = 240_000
 KEY_BYTES = 32
 MIN_USER = 3
