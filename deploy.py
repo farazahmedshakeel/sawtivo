@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import base64
 import ctypes
+import http.cookiejar
 import json
 import os
 import time
@@ -420,6 +421,74 @@ def fetch_live_content(settings: Dict[str, str]) -> Dict[str, Any]:
     if not isinstance(data, dict):
         raise DeployError("That address did not return the site file. Check the address.")
     return data
+
+
+class AdminSession:
+    """Talk to the live admin page with the same pair that opens Studio.
+
+    The site hands back a signed cookie, so the password is used once and is
+    never written to disk. One session lives as long as the Studio window.
+    """
+
+    def __init__(self, base: str):
+        address = str(base or "").strip()
+        if not address:
+            raise DeployError("Add the address of the live site first.")
+        self.base = address.rstrip("/")
+        self.user = ""
+        self.jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+
+    def call(self, path: str, method: str = "GET",
+             payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """One call. Any refusal becomes a DeployError with the site's own words."""
+        body = json.dumps(payload).encode("utf-8") if payload is not None else None
+        request = urllib.request.Request(
+            self.base + path, data=body, method=method,
+            headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
+        try:
+            with self.opener.open(request, timeout=30) as response:
+                raw = response.read()
+        except urllib.error.HTTPError as error:
+            message = ""
+            try:
+                message = str(json.loads(error.read().decode("utf-8", "replace")).get("error") or "")
+            except Exception:
+                message = ""
+            raise DeployError(message or f"The admin page answered {error.code}.")
+        except Exception as error:
+            raise DeployError(f"Could not reach the admin page. {error}")
+        try:
+            data = json.loads(raw.decode("utf-8", "replace"))
+        except Exception:
+            raise DeployError("The admin page did not answer with the expected data.")
+        if not isinstance(data, dict):
+            raise DeployError("The admin page did not answer with the expected data.")
+        if data.get("ok") is False:
+            raise DeployError(str(data.get("error") or "The admin page refused the request."))
+        return data
+
+    def login(self, user: str, password: str) -> str:
+        data = self.call("/api/admin/login", "POST", {"user": user, "password": password})
+        self.user = str(data.get("user") or user)
+        return self.user
+
+    def logout(self) -> None:
+        try:
+            self.call("/api/admin/logout", "POST", {})
+        finally:
+            self.user = ""
+            self.jar.clear()
+
+    def status(self) -> Dict[str, Any]:
+        return self.call("/api/admin/status")
+
+    def read_content(self) -> str:
+        return str(self.call("/api/admin/content").get("content") or "")
+
+    def save_content(self, text: str, message: str = "Update the site words") -> str:
+        data = self.call("/api/admin/content", "PUT", {"content": text, "message": message})
+        return str(data.get("message") or "Saved.")
 
 
 def check_github(settings: Dict[str, str]) -> str:

@@ -3,14 +3,12 @@
 """
 Sawtivo Studio
 ==============
-The admin editor for Sawtivo. One window, five simple pages:
+The admin editor for Sawtivo. One window, four short groups:
 
-    Overview        what is installed, where everything lives, quick actions
-    Files           every source file in the project, click one and edit it
-    Wording         app name, tagline, version, owner, written into the source
-    Settings        the app's own settings file, with plain fields
-    Build update    run the tests and build a versioned setup package
-    Website         commit website/ to GitHub and clear the Cloudflare cache
+    Start           what is installed, where everything lives, quick actions
+    Words and files app name and words, the reply styles, and every source file
+    Release         build a versioned setup, and send the website and its files
+    Settings        the app's own settings file, and the sign in pair
 
 This is the admin panel. It builds release packages and publishes the site.
 It never installs anything on the computer it runs on.
@@ -650,6 +648,24 @@ class Studio:
         ("signin", "Sign in & access"),
     ]
 
+    # The sidebar keeps the pages in four short groups, so the list is easy to
+    # read: what the panel starts with, the words, the release, then settings.
+    PAGE_GROUPS = (
+        ("Start", ("overview",)),
+        ("Words and files", ("wording", "content", "files")),
+        ("Release", ("build", "website")),
+        ("Settings", ("settings", "signin")),
+    )
+
+    # The Website page is long, so it sits behind five tabs.
+    SITE_TABS = (
+        ("connect", "Connection"),
+        ("words", "Words and pictures"),
+        ("live", "Live admin"),
+        ("publish", "Publish"),
+        ("downloads", "Downloads"),
+    )
+
     SITE_FIELDS = (
         ("github_repo", "GitHub repository, owner/name", False),
         ("github_branch", "Branch", False),
@@ -673,6 +689,7 @@ class Studio:
         self._running = False
         self._chain: List[Tuple[str, List[str]]] = []
         self._install_after_build = False
+        self.live_session: Optional[deploy.AdminSession] = None
         self._build_ui()
         self.show("overview")
         self.root.after(120, self._poll_output)
@@ -696,13 +713,18 @@ class Studio:
                  anchor="w").pack(fill="x", padx=18, pady=(20, 0))
         tk.Label(sidebar, text="STUDIO  ·  ADMIN", bg=NAVY, fg="#7FA094", font=("Segoe UI", 8, "bold"),
                  anchor="w").pack(fill="x", padx=18, pady=(0, 18))
-        for key, label in self.PAGE_TITLES:
-            button = tk.Button(sidebar, text=f"  {label}", anchor="w", relief="flat", bd=0,
-                               bg=NAVY, fg="#C9D6CE", activebackground=NAVY_SOFT, activeforeground="#FFFFFF",
-                               font=("Segoe UI", 10), cursor="hand2", padx=10, pady=9,
-                               command=lambda k=key: self.show(k))
-            button.pack(fill="x", padx=10, pady=1)
-            self.nav_buttons[key] = button
+        titles = dict(self.PAGE_TITLES)
+        for group, keys in self.PAGE_GROUPS:
+            tk.Label(sidebar, text=group.upper(), bg=NAVY, fg="#6E8579",
+                     font=("Segoe UI", 8, "bold"), anchor="w").pack(
+                fill="x", padx=20, pady=(14, 2))
+            for key in keys:
+                button = tk.Button(sidebar, text=f"  {titles[key]}", anchor="w", relief="flat", bd=0,
+                                   bg=NAVY, fg="#C9D6CE", activebackground=NAVY_SOFT, activeforeground="#FFFFFF",
+                                   font=("Segoe UI", 10), cursor="hand2", padx=10, pady=7,
+                                   command=lambda k=key: self.show(k))
+                button.pack(fill="x", padx=10, pady=1)
+                self.nav_buttons[key] = button
         tk.Label(sidebar, text="Every save keeps the old\nversion of the file, so a\nmistake is easy to undo.",
                  bg=NAVY, fg="#6E8579", font=("Segoe UI", 8), anchor="w", justify="left").pack(
             side="bottom", fill="x", padx=18, pady=16)
@@ -1471,7 +1493,7 @@ class Studio:
         big.pack(fill="x")
         tk.Label(big, text=("Checks for mistakes, builds the app, then copies the setup into release/ under the new version number. "
                             "Nothing is installed here. The file in release/ is the package you publish."),
-                 bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left", wraplength=820).pack(fill="x", padx=16)
+                 bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left", wraplength=700).pack(fill="x", padx=16)
         row = tk.Frame(big, bg=CARD)
         row.pack(fill="x", padx=16, pady=(10, 10))
         self.build_buttons = []
@@ -1687,13 +1709,26 @@ class Studio:
     # -- website -----------------------------------------------------------
     def _page_website(self) -> tk.Frame:
         page = tk.Frame(self.body, bg=CREAM)
-        where = self.card(page, "Where the site files go")
+        tabs = tk.Frame(page, bg=CREAM)
+        tabs.pack(fill="x", pady=(0, 10))
+        self.site_tab_buttons: Dict[str, tk.Button] = {}
+        self.site_views: Dict[str, tk.Frame] = {}
+        for key, label in self.SITE_TABS:
+            button = tk.Button(tabs, text=label, relief="flat", bd=0, cursor="hand2",
+                               bg=CARD, fg=MUTED, activebackground=ACCENT_SOFT,
+                               font=("Segoe UI", 9), padx=14, pady=7,
+                               command=lambda k=key: self.show_site_tab(k))
+            button.pack(side="left", padx=(0, 6))
+            self.site_tab_buttons[key] = button
+            self.site_views[key] = tk.Frame(page, bg=CREAM)
+
+        where = self.card(self.site_views["connect"], "Where the site files go")
         where.pack(fill="x")
         tk.Label(where, text=("Studio commits the files in website/ to your GitHub repository. "
                               "Cloudflare Pages watches that branch and builds the site from the commit. "
                               "Both tokens are sealed with Windows and stay on this PC."),
                  bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
-                 wraplength=820).pack(fill="x", padx=16)
+                 wraplength=700).pack(fill="x", padx=16)
         grid = tk.Frame(where, bg=CARD)
         grid.pack(fill="x", padx=16, pady=(10, 12))
         self.deploy_vars: Dict[str, tk.StringVar] = {}
@@ -1716,11 +1751,11 @@ class Studio:
         tk.Label(site_actions, text="The browser admin page takes the same code.",
                  bg=CARD, fg=MUTED, font=("Segoe UI", 8)).pack(side="left", padx=10)
 
-        words = self.card(page, "Words on the home page")
-        words.pack(fill="x", pady=(12, 0))
+        words = self.card(self.site_views["words"], "Words on the home page")
+        words.pack(fill="x")
         tk.Label(words, text=("The same words the browser admin page edits. Saving writes website/content.json and keeps a copy."),
                  bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
-                 wraplength=820).pack(fill="x", padx=16)
+                 wraplength=700).pack(fill="x", padx=16)
         word_grid = tk.Frame(words, bg=CARD)
         word_grid.pack(fill="x", padx=16, pady=(8, 6))
         self.word_vars: Dict[str, tk.StringVar] = {}
@@ -1748,9 +1783,10 @@ class Studio:
         word_actions.pack(fill="x", padx=16, pady=(0, 14))
         self.action(word_actions, "Save these words", self.save_site_words, primary=True).pack(side="left")
         self.action(word_actions, "Load the current words", self._refresh_site_words).pack(side="left", padx=8)
+        self.action(word_actions, "Send them to the live site", self.send_words_live).pack(side="left", padx=8)
 
-        publish = self.card(page, "Send the files and clear the cache")
-        publish.pack(fill="x", pady=(12, 0))
+        publish = self.card(self.site_views["publish"], "Send the files and clear the cache")
+        publish.pack(fill="x")
         self.site_files_label = tk.Label(publish, text="", bg=CARD, fg=MUTED, font=("Segoe UI", 9),
                                          anchor="w", justify="left")
         self.site_files_label.pack(fill="x", padx=16, pady=(0, 8))
@@ -1761,18 +1797,18 @@ class Studio:
         self.action(publish_row, "Open the website", self.open_site).pack(side="left")
         self.action(publish_row, "Open the admin page", lambda: self.open_site(admin=True)).pack(side="left", padx=8)
         self.deploy_status = tk.Label(publish, text="Nothing sent yet.", bg=CARD, fg=MUTED,
-                                      font=("Segoe UI", 9), anchor="w", justify="left", wraplength=820)
+                                      font=("Segoe UI", 9), anchor="w", justify="left", wraplength=700)
         self.deploy_status.pack(fill="x", padx=16, pady=(0, 14))
 
-        builds = self.card(page, "The build files people download")
-        builds.pack(fill="x", pady=(12, 0))
+        builds = self.card(self.site_views["downloads"], "The build files people download")
+        builds.pack(fill="x")
         tk.Label(builds, text=("The setup, the app on its own and Sawtivo Studio sit on one GitHub release. "
                               "Each one has a fixed address, so you can take it on any computer. "
                               "Studio keeps the same files, so the app can come back if this PC loses it."),
                  bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
-                 wraplength=820).pack(fill="x", padx=16)
+                 wraplength=700).pack(fill="x", padx=16)
         self.builds_label = tk.Label(builds, text="", bg=CARD, fg=MUTED, font=("Segoe UI", 9),
-                                     anchor="w", justify="left", wraplength=820)
+                                     anchor="w", justify="left", wraplength=700)
         self.builds_label.pack(fill="x", padx=16, pady=(6, 4))
         build_row = tk.Frame(builds, bg=CARD)
         build_row.pack(fill="x", padx=16, pady=(0, 8))
@@ -1785,35 +1821,74 @@ class Studio:
                     lambda: self.take_build_copy("Sawtivo-Everything.zip")).pack(side="left", padx=8)
         self.action(build_row, "Open the download page", self.open_release_page).pack(side="left")
         self.builds_status = tk.Label(builds, text="Nothing sent yet.", bg=CARD, fg=MUTED,
-                                      font=("Segoe UI", 9), anchor="w", justify="left", wraplength=820)
+                                      font=("Segoe UI", 9), anchor="w", justify="left", wraplength=700)
         self.builds_status.pack(fill="x", padx=16, pady=(0, 14))
 
-        live = self.card(page, "The live site")
-        live.pack(fill="x", pady=(12, 0))
-        tk.Label(live, text=("Studio reads the words that the site serves, so you edit the copy that is online. "
-                              "Set the site address above first."),
+        live = self.card(self.site_views["live"], "The live admin page")
+        live.pack(fill="x")
+        tk.Label(live, text=("The same email and password open the admin page in a browser. Sign in here and "
+                              "Studio can read the site words and send them without a build. "
+                              "The password is used once and is not saved."),
                  bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
-                 wraplength=820).pack(fill="x", padx=16)
+                 wraplength=700).pack(fill="x", padx=16)
+        live_grid = tk.Frame(live, bg=CARD)
+        live_grid.pack(fill="x", padx=16, pady=(8, 6))
+        self.admin_vars: Dict[str, tk.StringVar] = {"user": tk.StringVar(value=auth.current_user()),
+                                                    "password": tk.StringVar()}
+        for index, (key, label) in enumerate((("user", "Email"), ("password", "Password"))):
+            tk.Label(live_grid, text=label, bg=CARD, fg=MUTED, font=("Segoe UI", 9),
+                     anchor="w", width=10).grid(row=index, column=0, sticky="w", pady=4)
+            tk.Entry(live_grid, textvariable=self.admin_vars[key], font=("Segoe UI", 9), relief="flat",
+                     bg="#FBFCFB", fg=INK, insertbackground=INK, highlightthickness=1,
+                     highlightbackground=BORDER, highlightcolor=ACCENT,
+                     show="\u2022" if key == "password" else "").grid(
+                row=index, column=1, sticky="ew", padx=(10, 0), ipady=4)
+        live_grid.grid_columnconfigure(1, weight=1)
         live_row = tk.Frame(live, bg=CARD)
-        live_row.pack(fill="x", padx=16, pady=(8, 0))
-        self.action(live_row, "Check the live site", self.check_live_site, primary=True).pack(side="left")
-        self.action(live_row, "Read the live words", self.read_live_words).pack(side="left", padx=8)
-        self.action(live_row, "Open the site admin", lambda: self.open_site(admin=True)).pack(side="left")
+        live_row.pack(fill="x", padx=16, pady=(4, 0))
+        self.action(live_row, "Sign in to the live admin", self.live_admin_login, primary=True).pack(side="left")
+        self.action(live_row, "Read the live words", self.pull_live_words).pack(side="left", padx=8)
+        self.action(live_row, "Sign out", self.live_admin_signout).pack(side="left")
+        self.live_admin_status = tk.Label(live, text="Not signed in.", bg=CARD, fg=MUTED,
+                                          font=("Segoe UI", 9), anchor="w", justify="left", wraplength=700)
+        self.live_admin_status.pack(fill="x", padx=16, pady=(6, 10))
+
+        tk.Label(live, text="THE SITE ITSELF", bg=CARD, fg=MUTED,
+                 font=("Segoe UI", 8, "bold"), anchor="w").pack(fill="x", padx=16)
+        tk.Label(live, text=("Read the words that the site serves, or open the admin page in a browser. "
+                              "Set the site address on the Connection tab first."),
+                 bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
+                 wraplength=700).pack(fill="x", padx=16, pady=(2, 0))
+        site_row = tk.Frame(live, bg=CARD)
+        site_row.pack(fill="x", padx=16, pady=(8, 0))
+        self.action(site_row, "Check the live site", self.check_live_site).pack(side="left")
+        self.action(site_row, "Open the site admin", lambda: self.open_site(admin=True)).pack(side="left", padx=8)
         self.live_status = tk.Label(live, text="Not checked yet.", bg=CARD, fg=MUTED,
-                                    font=("Segoe UI", 9), anchor="w", justify="left", wraplength=820)
+                                    font=("Segoe UI", 9), anchor="w", justify="left", wraplength=700)
         self.live_status.pack(fill="x", padx=16, pady=(8, 14))
 
-        order_card = self.card(page, "The order of events")
+        order_card = self.card(self.site_views["connect"], "The order of events")
         order_card.pack(fill="x", pady=(12, 0))
         tk.Label(order_card, text=(
             "A commit lands on the branch you set above. Cloudflare Pages builds the folder and serves the result. "
             "The cache clear is only needed when an old copy of the page still sits in front of a visitor."
         ), bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
-            wraplength=820).pack(fill="x", padx=16, pady=(0, 6))
+            wraplength=700).pack(fill="x", padx=16, pady=(0, 6))
         tk.Label(order_card, text=("Site admin: the same details, edited in a browser. It saves through the GitHub API, so no server is needed."),
                  bg=CARD, fg=MUTED, font=("Segoe UI", 8), anchor="w", justify="left",
-                 wraplength=820).pack(fill="x", padx=16, pady=(0, 14))
+                 wraplength=700).pack(fill="x", padx=16, pady=(0, 14))
+        self.show_site_tab("connect")
         return page
+
+    def show_site_tab(self, key: str) -> None:
+        """Show one group of the Website page at a time."""
+        key = key if key in self.site_views else "connect"
+        for name, view in self.site_views.items():
+            view.pack_forget()
+            active = name == key
+            self.site_tab_buttons[name].configure(bg=ACCENT if active else CARD,
+                                                  fg="#FFFFFF" if active else MUTED)
+        self.site_views[key].pack(fill="both", expand=True)
 
     def _refresh_website(self) -> None:
         try:
@@ -2117,6 +2192,11 @@ class Studio:
         except Exception as error:
             self._live_status(False, f"The words could not be read. {error}")
             return
+        self._fill_site_words(data)
+        self._live_status(True, "The words on the live site are now in the boxes above. Edit and save them when you like.")
+
+    def _fill_site_words(self, data: Dict[str, Any]) -> None:
+        """Put the four fields and the notes from a content file into the boxes."""
         hero = data.get("hero") if isinstance(data.get("hero"), dict) else {}
         release = data.get("release") if isinstance(data.get("release"), dict) else {}
         values = {
@@ -2130,7 +2210,114 @@ class Studio:
         notes = release.get("notes") if isinstance(release.get("notes"), list) else []
         self.site_notes_text.delete("1.0", "end")
         self.site_notes_text.insert("1.0", "\n".join(str(line) for line in notes))
-        self._live_status(True, "The words on the live site are now in the boxes above. Edit and save them when you like.")
+
+    # -- the live admin page ------------------------------------------------
+    def _live_admin(self, quiet: bool = False) -> Optional[deploy.AdminSession]:
+        """The session for the live admin, or a fresh one that still needs a sign in."""
+        if self.live_session is not None:
+            return self.live_session
+        settings = self._live_settings()
+        if settings is None:
+            return None
+        try:
+            self.live_session = deploy.AdminSession(settings.get("site_url", ""))
+        except Exception as error:
+            if not quiet:
+                self._live_admin_status(False, str(error))
+            return None
+        return self.live_session
+
+    def live_admin_login(self) -> None:
+        user = self.admin_vars["user"].get().strip()
+        password = self.admin_vars["password"].get()
+        if not user or not password:
+            messagebox.showinfo(STUDIO_NAME, "Type the email and the password.")
+            return
+        session = self._live_admin()
+        if session is None:
+            return
+        self.say("Signing in to the live admin page...")
+        try:
+            who = session.login(user, password)
+            data = session.status()
+        except Exception as error:
+            self.live_session = None
+            self._live_admin_status(False, str(error))
+            return
+        self.admin_vars["password"].set("")
+        self._live_admin_status(True, (
+            f"Signed in as {who}. Repository {data.get('repo') or 'not set'} on "
+            f"{data.get('branch') or 'main'}, folder {data.get('folder') or 'website'}, "
+            f"version {data.get('version') or 'unknown'}."
+        ))
+
+    def live_admin_signout(self) -> None:
+        if self.live_session is None:
+            self._live_admin_status(False, "Not signed in.")
+            return
+        try:
+            self.live_session.logout()
+        except Exception:
+            pass
+        self.live_session = None
+        self._live_admin_status(True, "Signed out of the live admin.")
+
+    def pull_live_words(self) -> None:
+        """Read the words through the admin page, so a cached page cannot hide them."""
+        session = self._live_admin()
+        if session is None:
+            return
+        if not session.user:
+            self.show_site_tab("live")
+            self._live_admin_status(False, "Sign in to the live admin first.")
+            return
+        try:
+            data = json.loads(session.read_content())
+        except Exception as error:
+            self._live_admin_status(False, f"The words could not be read. {error}")
+            return
+        if not isinstance(data, dict):
+            self._live_admin_status(False, "The live file is not the site words.")
+            return
+        self._fill_site_words(data)
+        self.show_site_tab("words")
+        self._live_admin_status(True, "The words on the live site are now in the boxes. Edit and save them.")
+
+    def send_words_live(self) -> None:
+        """Send website/content.json through the live admin page, with no build."""
+        if not self.project:
+            self.say("Open a folder first.")
+            return
+        path = site_content_path(self.project)
+        if not os.path.isfile(path):
+            messagebox.showinfo(STUDIO_NAME, "The file website/content.json is missing.")
+            return
+        session = self._live_admin()
+        if session is None:
+            return
+        if not session.user:
+            self.show_site_tab("live")
+            self._live_admin_status(False, "Sign in to the live admin first, then press this again.")
+            return
+        if not messagebox.askyesno(STUDIO_NAME, (
+            "Send the words from website/content.json to the live site?\n\n"
+            "The live admin page saves them, so the site shows them at once."
+        )):
+            return
+        try:
+            note = session.save_content(read_text(path), "Update the site words from Sawtivo Studio")
+        except Exception as error:
+            self._live_admin_status(False, str(error))
+            return
+        self.show_site_tab("live")
+        self._live_admin_status(True, note)
+
+    def _live_admin_status(self, ok: bool, message: str) -> None:
+        try:
+            self.live_admin_status.configure(text=message, fg=ACCENT if ok else DANGER)
+        except Exception:
+            pass
+        self.say(message)
 
     def _live_status(self, ok: bool, message: str) -> None:
         try:
@@ -2194,7 +2381,7 @@ class Studio:
             "Only a PBKDF2 hash and a random salt are written, so the password itself is never on disk.\n"
             "The first launch uses the owner email and the setup password. Change the pair after the first sign in."
         ), bg=CARD, fg=MUTED, font=("Segoe UI", 9), anchor="w", justify="left",
-            wraplength=820).pack(fill="x", padx=16, pady=(0, 14))
+            wraplength=700).pack(fill="x", padx=16, pady=(0, 14))
         return page
 
     def _refresh_signin(self) -> None:

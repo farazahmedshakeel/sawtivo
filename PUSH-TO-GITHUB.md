@@ -63,7 +63,7 @@ The token needs these rights:
 
 ## 5. The live site
 
-The site is at `https://sawtivo.lmitcafe.workers.dev`. The editor is at `/admin`.
+The site is at `https://sawtivo.obiz.workers.dev`. The editor is at `/admin`.
 
 To deploy from this computer instead, without GitHub:
 
@@ -84,7 +84,15 @@ No key is typed on the admin page.
 
 Open `/admin`, sign in, change a field and press **Save changes to GitHub**. The save is a commit, and the site reads that file within a minute, so the change shows without a new deploy.
 
-Studio also has a **Website** page for the same file, for the PC that builds the product.
+Studio also has a **Website** page for the same file, for the PC that builds the product. The page has five tabs:
+
+- **Connection**: the repository, the address and the two tokens
+- **Words and pictures**: the words on the home page
+- **Live admin**: sign in to the live admin page and send the words with no build
+- **Publish**: send the site files and clear the cache
+- **Downloads**: the build files on the release
+
+The sidebar keeps every page in four groups: **Start**, **Words and files**, **Release** and **Settings**.
 
 ## 7. The download button and the build files
 
