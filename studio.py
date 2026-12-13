@@ -18,6 +18,7 @@ anything outside the project folder it has open. No dependencies beyond what
 Sawtivo already needs.
 
 Owner and author: Faraz Ahmed Shakeel
+Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours.
 """
 
 from __future__ import annotations
@@ -778,7 +779,7 @@ class Studio:
 
     def refresh_all(self) -> None:
         name = os.path.basename(self.project.rstrip("\\/")) if self.project else "no folder yet"
-        self.root.title(f"{STUDIO_NAME} {STUDIO_VERSION}  —  {name}")
+        self.root.title(f"{STUDIO_NAME} {STUDIO_VERSION}  |  {name}")
         self.refresh(self.current or "overview")
 
     def refresh(self, key: str) -> None:
@@ -829,7 +830,7 @@ class Studio:
             card.pack(side="left", fill="both", expand=True, padx=(0, 10))
             tk.Label(card, text=label, bg=CARD, fg=MUTED, font=("Segoe UI", 9),
                      anchor="w").pack(fill="x", padx=14, pady=(12, 2))
-            value = tk.Label(card, text="—", bg=CARD, fg=INK, font=("Segoe UI Semibold", 14), anchor="w")
+            value = tk.Label(card, text="...", bg=CARD, fg=INK, font=("Segoe UI Semibold", 14), anchor="w")
             value.pack(fill="x", padx=14, pady=(0, 12))
             self.stat_cards[key] = value
 
@@ -908,7 +909,7 @@ class Studio:
 
     def _refresh_overview(self) -> None:
         brand = read_brand(self.project) if self.project else {}
-        self.stat_cards["version"].configure(text=brand.get("APP_VERSION", "—"))
+        self.stat_cards["version"].configure(text=brand.get("APP_VERSION", "..."))
         installed = os.path.isfile(os.path.join(installed_app_dir(), "Sawtivo.exe"))
         self.stat_cards["installed"].configure(text="Installed" if installed else "Not installed")
         try:
@@ -934,7 +935,7 @@ class Studio:
                 pretty = datetime.strptime(stamp, "%Y%m%d-%H%M%S").strftime("%d %b, %H:%M")
             except ValueError:
                 pretty = stamp
-            label = f"{pretty}  —  {backup_original_name(path)}"
+            label = f"{pretty}  |  {backup_original_name(path)}"
             self._backup_labels[label] = path
             labels.append(label)
         try:

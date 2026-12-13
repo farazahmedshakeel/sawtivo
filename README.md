@@ -4,6 +4,7 @@ A live call assistant for Windows. It listens to your speakers, keeps the last 3
 audio in memory, and drafts a short spoken-friendly answer when you press a shortcut.
 
 Owner and author: **Faraz Ahmed Shakeel**
+Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours.
 Version 1.0.0. Licence: Sawtivo Personal Use License 1.0.
 
 ## What it does

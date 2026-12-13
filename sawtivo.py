@@ -8,6 +8,7 @@ keeps the last 35 seconds in RAM only, and answers on demand with one keypress.
 
 Owner and author: Faraz Ahmed Shakeel
 Copyright (c) 2026 Faraz Ahmed Shakeel. All rights reserved.
+Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours.
 
 Design notes
 ------------
@@ -52,6 +53,7 @@ APP_NAME = "Sawtivo"
 APP_TAGLINE = "Live call assistant"
 APP_VERSION = "1.0.0"
 APP_OWNER = "Faraz Ahmed Shakeel"
+APP_CREDIT = "Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours."
 APP_COPYRIGHT = "Copyright (c) 2026 Faraz Ahmed Shakeel"
 APP_LICENSE = "Sawtivo Personal Use License, version 1.0"
 APP_ID = "Sawtivo.CallAssistant"
@@ -471,6 +473,12 @@ _LITOTES = (
     (r"\bno small (effort|task)\b", r"a major \1"),
     (r"\bnot free\b", "paid"),
     (r"\bnot available\b", "unavailable"),
+    (r"\bnot infrequently\b", "often"),
+    (r"\bnot seldom\b", "often"),
+    (r"\bnot uncommonly\b", "commonly"),
+    (r"\bnot unknown\b", "known"),
+    (r"\bnot incorrect\b", "correct"),
+    (r"\bnot unwise\b", "wise"),
 )
 
 _FILLER_PREFIXES = (
@@ -4723,7 +4731,7 @@ class SettingsWindow:
             "answer": ("Answer", "Control the reply style, shortcut, and window behaviour."),
             "knowledge": ("Knowledge base", "This text is the authority for company facts. Keep it current and specific."),
             "appearance": ("Appearance", "Pick one palette. Light is the default, dark is optional, and both stay consistent."),
-            "about": ("About", f"{APP_NAME} {APP_VERSION}. Owned and built by {APP_OWNER}."),
+            "about": ("About", f"{APP_NAME} {APP_VERSION}. Coded and developed by {APP_OWNER}."),
         }
         self.section_title = self._look.add(tk.Label(head, text=titles[self.section][0], bg=theme["bg"], fg=theme["text"], font=fonts.display, anchor="w"), bg="bg", fg="text", font="display")
         self.section_title.pack(anchor="w")
@@ -5530,6 +5538,7 @@ class SettingsWindow:
         self._look.add(tk.Label(titles, text=APP_NAME, bg=theme["surface"], fg=theme["text"], font=self.fonts.display, anchor="w"), bg="surface", fg="text", font="display").pack(anchor="w")
         self._look.add(tk.Label(titles, text=f"Version {APP_VERSION}  |  {APP_TAGLINE}", bg=theme["surface"], fg=theme["text_muted"], font=self.fonts.small, anchor="w"), bg="surface", fg="text_muted", font="small").pack(anchor="w")
         self._look.add(tk.Label(card, text=f"Owner and author: {APP_OWNER}", bg=theme["surface"], fg=theme["text_soft"], font=self.fonts.body, anchor="w"), bg="surface", fg="text_soft", font="body").pack(fill="x", pady=(14, 2))
+        self._look.add(tk.Label(card, text=APP_CREDIT, bg=theme["surface"], fg=theme["text_soft"], font=self.fonts.small, anchor="w", wraplength=520, justify="left"), bg="surface", fg="text_soft", font="small").pack(fill="x", pady=(0, 6))
         self._look.add(tk.Label(card, text=APP_COPYRIGHT, bg=theme["surface"], fg=theme["text_muted"], font=self.fonts.small, anchor="w"), bg="surface", fg="text_muted", font="small").pack(fill="x")
         self._look.add(tk.Label(card, text=f"Licence: {APP_LICENSE}", bg=theme["surface"], fg=theme["text_muted"], font=self.fonts.small, anchor="w"), bg="surface", fg="text_muted", font="small").pack(fill="x", pady=(0, 2))
 

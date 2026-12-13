@@ -9,6 +9,7 @@ Program Files with a proper uninstall entry.
 
 Owner and author: Faraz Ahmed Shakeel
 Copyright (c) 2026 Faraz Ahmed Shakeel. All rights reserved.
+Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours.
 
 Build:
     pyinstaller --noconsole --onefile --name SawtivoSetup --icon assets\\sawtivo.ico ^

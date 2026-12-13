@@ -10,6 +10,8 @@ The first pair is the owner email and the setup password. The password is never
 kept as text. Only a PBKDF2 hash and a random salt are written, in
 %APPDATA%\\SawtivoStudio\\signin.json. The same pair opens the website admin
 page.
+
+Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours.
 """
 
 from __future__ import annotations

@@ -5,6 +5,8 @@
 The S mark is defined once, here, and drawn by three consumers: the app window,
 the installer header, and tools/make_brand.py which renders the icon, monogram
 and wordmark. Stdlib only, so the installer can use it without app dependencies.
+
+Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours.
 """
 
 from __future__ import annotations

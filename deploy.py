@@ -13,6 +13,8 @@ they are sealed with the Windows Data Protection API in
 %APPDATA%\\SawtivoStudio\\deploy.json.
 
 Standard library only, so Studio can use it without extra installs.
+
+Coded and developed by Faraz Ahmed Shakeel. Do not claim work that is not yours.
 """
 
 from __future__ import annotations

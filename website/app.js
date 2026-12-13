@@ -1,6 +1,8 @@
 /* Fills the page from content.json, so the owner can change words without
    touching the markup. The HTML already holds the same text, so the page reads
-   well even if this file does not load. */
+   well even if this file does not load.
+
+   CODED AND DEVELOPED BY Faraz Ahmed Shakeel. Do not claim work that is not yours. */
 
 (function () {
   "use strict";

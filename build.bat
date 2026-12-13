@@ -3,6 +3,8 @@ setlocal
 echo ============================================
 echo  Sawtivo build
 echo  Owner: Faraz Ahmed Shakeel
+echo  Coded and developed by Faraz Ahmed Shakeel.
+echo  Do not claim work that is not yours.
 echo ============================================
 where python >nul 2>&1
 if errorlevel 1 (

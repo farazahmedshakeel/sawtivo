@@ -2,7 +2,9 @@
    Serves the static site from the assets binding and answers the admin API.
    The admin page signs in with an email and a password. The GitHub token and
    the Cloudflare token stay here as Worker secrets, so nobody pastes them into
-   a browser. */
+   a browser.
+
+   CODED AND DEVELOPED BY Faraz Ahmed Shakeel. Do not claim work that is not yours. */
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
